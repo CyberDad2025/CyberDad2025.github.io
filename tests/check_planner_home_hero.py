@@ -25,9 +25,9 @@ check("path: /paycheck-planner/assets/paycheck-planner-og-1200x630.png" in _fm a
 check((ROOT / "paycheck-planner/assets/paycheck-planner-og-1200x630.png").is_file(), "the planner OG image file exists")
 _alt = re.search(r'^\s+alt:\s*"([^"]+)"', _fm, re.M)
 check(bool(_alt) and "Paycheck Planner" in _alt.group(1) and not re.search(r"\$|\d+\.\d\d|price", _alt.group(1), re.I), "home og:image alt describes the planner and has no price")
-check("title: Website rebuilds for small businesses\n" in _fm and "description: We rebuild outdated business websites into fast, mobile-friendly sites." in _fm, "home title and description are unchanged")
+check("title: Paycheck Planner\n" in _fm and "description: Know which bills your next paycheck covers." in _fm, "home title and description are the Paycheck Planner")
 check(home.count(TAG) == 1, "home includes the planner block once")
-check(home.index("{% include home-header.html %}") < home.index(TAG) < home.index('<section class="hero">'), "planner block sits after the header include and before the existing hero section")
+check(home.index("{% include home-header.html %}") < home.index(TAG) < home.index('<section class="home-kits" id="kits"'), "planner block sits after the header include and before the kits section")
 check('href="{{ pp.stripe_url_planner }}"' in inc and "{%- assign pp = site.data.paycheck_planner -%}" in inc and "buy.stripe.com" not in inc and "checkout.stripe.com" not in inc, "Buy href reads _data/paycheck_planner.yml, no literal Stripe URL")
 check('data-pp-ref="planner"' in inc and 'data-price="14.99"' in inc and 'data-list-id="home-planner"' in inc and 'data-product="Paycheck Planner"' in inc, "Buy carries data-pp-ref and the GA data attributes")
 check(inc.count('<script src="/paycheck-planner/assets/paycheck-planner.js" defer></script>') == 1, "block loads the shared planner JS once (click attribution)")
@@ -38,9 +38,9 @@ check(not re.search(r"[\u2014\u2013]|&mdash;|&ndash;", inc), "no em or en dash")
 vis = re.sub(r"(?s)<(style|script)\b.*?</\1>|\{%-? comment -?%\}.*?\{%-? endcomment -?%\}", "", inc)
 check(not re.search(r"guarantee|\bCDK\b|countdown|limited time|hurry|\bfamil(?:y|ies)\b|\bkids?\b", vis, re.I), "no guarantee, bare CDK, urgency or family wording")
 check(set(re.findall(r"\$\d+(?:\.\d+)?", inc)) == {"$14.99"}, "the only price is $14.99")
-check("<h1" not in inc and "<h2" in inc, "block uses an h2 (the home page keeps its single h1)")
+check("<h1" in inc and inc.count("<h1") == 1 and "<h2" not in inc, "block uses a single h1 (the Planner is the homepage heading)")
 check(not re.search(r"<meta|og:|application/ld", inc), "block adds no meta, og or schema (no prices in meta)")
-check(home.count("<h1") == 1, "home still has one h1")
+check(home.count("<h1") == 0, "index.html has no extra h1; the planner include supplies the single heading")
 check("pp-home-friday" not in home and "pp-home-cta" not in home and 'id="holiday-picks"' in home, "the old lower planner callout is removed (one planner promo on home) and the holiday section stays")
 check("CyberDad Kit LLC, PO Box 940061, Maitland, FL 32794" in rd(ROOT / "_includes/paycheck-planner-footer.html"), "publisher line unchanged in the planner footer")
 
@@ -75,7 +75,7 @@ if "--site" in sys.argv:
     check(_meta("og:image") == OG and _meta("twitter:image") == OG, "[built] home og:image and twitter:image are the planner OG card")
     check(_meta("og:image:width") == "1200" and _meta("og:image:height") == "630" and _meta("twitter:card") == "summary_large_image", "[built] home og:image is 1200x630 and twitter:card stays summary_large_image")
     check("Paycheck Planner" in _meta("og:image:alt") and "Paycheck Planner" in _meta("twitter:image:alt"), "[built] home image alt text is planner-appropriate")
-    check(_meta("og:title") == "Website rebuilds for small businesses" and not re.search(r"\$\d", _meta("og:title") + _meta("og:description") + _meta("twitter:title") + _meta("twitter:description")), "[built] home og:title unchanged and no price in preview text")
+    check(_meta("og:title") == "Paycheck Planner" and "Paycheck Planner" in (re.search(r"<title>([^<]*)</title>", built).group(1) if re.search(r"<title>([^<]*)</title>", built) else "") and not re.search(r"\$\d", _meta("og:title") + _meta("og:description") + _meta("twitter:title") + _meta("twitter:description")), "[built] home og:title is Paycheck Planner and no price in preview text")
     from playwright.sync_api import sync_playwright
     BASE = "https://getcyberdadkit.com"
     TYPES = {".html": "text/html", ".css": "text/css", ".js": "application/javascript", ".png": "image/png", ".webp": "image/webp", ".jpg": "image/jpeg", ".svg": "image/svg+xml", ".xml": "application/xml"}

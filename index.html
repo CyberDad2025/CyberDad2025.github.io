@@ -2,11 +2,13 @@
 layout: default
 no_ads: true
 cd_footer: true
-# P59: B2B homepage for CyberDad Kit Sites. Prices and timelines are the ones live on /sites/ (checked Nov 3, 2026).
-# cd_business_home: _layouts/default.html leaves out the family-framed schema text on this page only.
-cd_business_home: true
-title: Website rebuilds for small businesses
-description: We rebuild outdated business websites into fast, mobile-friendly sites. Everything happens by email, with a written scope and price before you pay.
+# Homepage focus is the Paycheck Planner (staged for Ruel; CoS / blind-spots item 2).
+# The agency offer lives only at /sites/. cd_planner_home: default.html keeps
+# Person and agency Organization description off this page and names the
+# layout WebSite schema CyberDadKit.
+cd_planner_home: true
+title: Paycheck Planner
+description: Know which bills your next paycheck covers. A budget planner for Google Sheets and Excel. Digital download, US and Canada customers only.
 image:
   path: /paycheck-planner/assets/paycheck-planner-og-1200x630.png
   width: 1200
@@ -14,16 +16,19 @@ image:
   alt: "Paycheck Planner Dashboard with made-up sample numbers, and the headline Know which bills your next paycheck covers."
 ---
 
-<!-- Schema Markup -->
+{%- assign pp = site.data.paycheck_planner -%}
+<!-- Schema Markup: WebSite plus Product. Offer fields match /paycheck-planner/. No ratings. -->
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@type": "WebSite",
-  "name": "CyberDad Kit Sites",
-  "description": "We rebuild outdated business websites into fast, mobile-friendly sites. Everything happens by email, with a written scope and price before you pay.",
-  "url": "https://getcyberdadkit.com",
-  "contactPoint": { "@type": "ContactPoint", "email": "ruel@getcyberdadkit.com" }
+  "name": "CyberDadKit",
+  "description": "Know which bills your next paycheck covers. A budget planner for Google Sheets and Excel. Digital download, US and Canada customers only.",
+  "url": "https://getcyberdadkit.com"
 }
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Product","name":"Paycheck Planner","description":"A paycheck to paycheck planner for paycheck budgeting and a 2027 money reset. Google Sheets and Excel. Digital download, US and Canada customers only.","brand":{"@type":"Brand","name":"CyberDad Kit"},"image":"https://getcyberdadkit.com/paycheck-planner/assets/paycheck-planner-og-1200x630.png","offers":{"@type":"Offer","price":"{{ pp.price_planner }}","priceCurrency":"{{ pp.price_currency }}","priceValidUntil":"2026-12-31","availability":"https://schema.org/InStock","url":"https://getcyberdadkit.com/paycheck-planner/","eligibleRegion":["US","CA"]}}
 </script>
 
 <style>
@@ -650,34 +655,6 @@ body {
   <a href="/holiday/">New for the holidays: Gather &amp; Play, 12 printable family gathering games ($7.99 USD, US)</a>
 </div>
 
-<!-- HERO (P59): one-sentence premise, the price ladder in one row, ONE start button to /sites/#start, the Check-Up as a small text line.
-     Prices exactly as live on /sites/ (main 4f9f1317, checked Nov 3, 2026). No payment link on this page. -->
-<section class="hero">
-  <div class="hero-inner">
-    <div class="hero-text">
-      <div class="hero-badge">CyberDad Kit Sites · website rebuilds for small businesses</div>
-      <h1 class="hero-title">We rebuild business websites so they work on phones, load fast and are easy to contact you from.</h1>
-      <ul class="ladder" aria-label="Prices">
-        <li><strong>Refresh</strong> $499<span>up to 5 pages</span></li>
-        <li><strong>Refresh Plus</strong> $799<span>up to 10 pages</span></li>
-        <li><strong>Custom</strong> from $1,499<span>quoted</span></li>
-      </ul>
-      <p class="hero-care">Add Site Care for $89/mo: hosting, certificate renewals, monthly checks, a monthly report and small text and photo edits by email. Month to month, cancel by email.</p>
-      <div class="hero-actions">
-        <a href="/sites/#start" class="btn-primary">Start my website rebuild</a>
-        <a href="/sites/#pricing" class="btn-text">See pricing</a>
-      </div>
-      <p class="hero-sub">One-time price. Get a free mockup of your new homepage, usually within 1 business day, and you pay only when you approve it. Everything happens by email.</p>
-    </div>
-    <div class="hero-panel">
-      <figure class="hero-art">
-        <img src="/sites/assets/examples/demo-sampletown-roofing.jpg" width="1200" height="442" decoding="async" alt="Example only: a dated website for a fictional roofing company, next to a refreshed version on desktop and phone">
-        <figcaption>Example with a fictional business, not a real company or client.</figcaption>
-      </figure>
-    </div>
-  </div>
-</section>
-
 <section class="home-kits" id="kits" aria-label="Printable kits">
   <div class="home-kits-inner">
     <section id="year-round" aria-labelledby="evergreen-title">
@@ -830,87 +807,31 @@ body {
 {% include ta-crosslink.html slug="home" %}
 </div>
 
-<!-- PROOF STRIP: verified facts only (SERVICE-AGREEMENT.md Terms 6, 7 and the live /sites/ page; evidence/p59/CLAIMS.md). -->
-<div class="trust-bar" aria-label="Why work with us">
-  <ul class="trust-inner proof">
-    <li class="trust-item"><a href="/sites/#before-after">See a before-and-after example (fictional business)</a></li>
-    <li class="trust-item">No sales calls: everything is in writing</li>
-    <li class="trust-item">Site Care is $89/mo, month to month, cancel by email</li>
-    <li class="trust-item">Your domain stays in your name</li>
-  </ul>
-  <p class="trust-founder">Run by Ruel Miller, founder of CyberDad Kit Sites: U.S. Marine Corps veteran, CompTIA Security+, past hands-on SOC experience.</p>
-</div>
-
-<!-- HOW ORDERING WORKS: 3 short steps; day targets only from SERVICE-AGREEMENT.md (Order Form "Target preview date", Term 5) and the #973 card copy. -->
-<section class="home-sec alt" id="how" aria-labelledby="how-h">
-  <div class="section-wrap">
-    <div class="section-eyebrow">How ordering works</div>
-    <h2 class="section-title" id="how-h">Three steps, all by email</h2>
-    <ol class="home-steps">
-      <li><strong>Send your current site.</strong> Use the order form to send your website address and what you want changed. Nothing is charged now.</li>
-      <li><strong>Get your free homepage mockup.</strong> Usually within 1 business day, we email you a free mockup of your new homepage. If you approve it, you agree to a written scope and price, then pay by secure card link (Custom: 50% by Stripe invoice to start, 50% at launch).</li>
-      <li><strong>Review your preview, then launch.</strong> The preview comes about 6 business days (Refresh) or 7 (Refresh Plus) after we have your content, and launch about 3 business days after you approve it. Site Care, if you add it, starts at launch.</li>
-    </ol>
-    <p class="home-text">Preview and launch day counts are targets, not promises. <a href="/sites/#start">Go to the order form</a></p>
-  </div>
-</section>
-
-<!-- WHAT'S INCLUDED: the /sites/ "What's included" cards, shortened. -->
-<section class="home-sec" id="included" aria-labelledby="inc-h">
-  <div class="section-wrap">
-    <div class="section-eyebrow">What's included</div>
-    <h2 class="section-title" id="inc-h">What you get in a rebuild</h2>
-    <ul class="home-list">
-      <li><strong>Built for phones</strong>Designed for the phone first, then opened up for desktop.</li>
-      <li><strong>Your real content</strong>Your existing text, services, hours and the photos you own, tidied up.</li>
-      <li><strong>Secure and fast</strong>A valid security certificate and a light site that loads quickly.</li>
-      <li><strong>A working contact path</strong>Click-to-call, email, a map link and a contact form, all tested.</li>
-      <li><strong>Search basics</strong>Page titles, descriptions and a link to your Google Business Profile.</li>
-      <li><strong>A preview first</strong>On Refresh and Refresh Plus you see a preview and decide whether it launches.</li>
-    </ul>
-    <p class="home-text">Not included: online stores, booking systems or logo design. <a href="/sites/#included">Full list</a> · <a href="/sites/#pricing">Pricing details</a></p>
-  </div>
-</section>
-
-<!-- FAQ: answers copied from the /sites/ FAQ (same wording). -->
-<section class="home-sec" id="faq-home" aria-labelledby="faq-h">
-  <div class="section-wrap">
-    <div class="section-eyebrow">Questions</div>
-    <h2 class="section-title" id="faq-h">Common questions</h2>
-    <div class="home-faq">
-      <details><summary>Why no calls?</summary><p>We work entirely by email so everything is in writing and you can reply when it suits you. Most small-business sites can be scoped from a short questionnaire.</p></details>
-      <details><summary>Do I keep my domain and email?</summary><p>Yes. Your domain stays registered in your name. When we launch, we change only the website records and leave your email settings alone.</p></details>
-      <details><summary>Who owns the finished site?</summary><p>Your content is yours. Once the rebuild is paid in full, you can take the site files with you if you move to another provider.</p></details>
-      <details><summary>How do I pay?</summary><p>Only after you approve your free homepage mockup and agree to your written scope and price. Refresh and Refresh Plus: in full, by card through a secure payment link we email you. Custom: 50% by Stripe invoice when you approve your mockup and 50% at launch. Site Care starts at launch. We never ask for card details by email.</p></details>
-    </div>
-    <p class="home-text"><a href="/sites/#faq">All questions</a> · <a href="/sites/#start">Start my website rebuild</a></p>
-  </div>
-</section>
-
-<!-- FOOTER: website-rebuild links only; legal name and mailing address unchanged in substance. -->
+<!-- FOOTER: CyberDadKit / Planner home. Website rebuilds stay linked at /sites/. Legal name and mailing address unchanged in substance. -->
 <footer class="cd-footer">
   <div class="footer-inner">
     <div>
-      <div class="footer-brand-name">CyberDad Kit Sites</div>
-      <div class="footer-brand-desc">CyberDad Kit Sites, a service of CyberDad Kit LLC. Fixed prices, handled by email.</div>
+      <div class="footer-brand-name">CyberDadKit</div>
+      <div class="footer-brand-desc">Paycheck Planner and printable kits from CyberDad Kit LLC.</div>
       <a href="mailto:ruel@getcyberdadkit.com" class="footer-email">ruel@getcyberdadkit.com</a>
       <div class="footer-address" style="font-size:0.82rem; color:#94a3b8; margin-top:0.5rem;">Mailing address: CyberDad Kit LLC, PO Box 940061, Maitland, FL 32794</div>
     </div>
     <div>
       <div class="footer-col-title">Start here</div>
       <ul class="footer-links">
-        <li><a href="/sites/#start">Start my website rebuild</a></li>
-        <li><a href="/sites/#examples">Examples</a></li>
-        <li><a href="/sites/#pricing">Pricing</a></li>
-        <li><a href="/sites/#how">How it works</a></li>
+        <li><a href="/paycheck-planner/">Paycheck Planner</a></li>
+        <li><a href="/holiday/">Shop all</a></li>
+        <li><a href="/sites/">Website rebuilds</a></li>
+        <li><a href="/about/">About</a></li>
       </ul>
     </div>
     <div>
       <div class="footer-col-title">Policies</div>
       <ul class="footer-links">
-        <li><a href="/sites/refund/">Refunds and cancellation</a></li>
+        <li><a href="/refund-policy/">Refund policy</a></li>
         <li><a href="/cyberdadkit-privacy-policy.html">Privacy Policy</a></li>
         <li><a href="/cookie-policy.html">Cookie Policy</a></li>
+        <li><a href="/terms-of-sale/">Terms of Sale</a></li>
       </ul>
     </div>
   </div>

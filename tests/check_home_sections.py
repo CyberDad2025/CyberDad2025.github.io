@@ -197,9 +197,10 @@ def source_has_price(files: list[str], amount: str) -> bool:
 def main() -> int:
     src = HOME.read_text(encoding="utf-8")
     front_now = src.split("---", 2)[1]
-    # Front matter must stay the business-home values already on main.
-    check("cd_business_home: true" in front_now, "homepage front matter still sets cd_business_home")
-    check("title: Website rebuilds for small businesses" in front_now, "homepage title front matter is unchanged")
+    # Front matter is the Planner homepage (agency offer lives at /sites/ only).
+    check("cd_planner_home: true" in front_now, "homepage front matter sets cd_planner_home")
+    check("cd_business_home" not in front_now, "homepage front matter no longer sets cd_business_home")
+    check("title: Paycheck Planner" in front_now, "homepage title front matter is Paycheck Planner")
     check(not re.search(r'href=["\']/?assets/festive/festive\.css["\']', src), "homepage does not link the festive stylesheet")
     check(re.search(r'href="https://buy\.stripe\.com/', src) is None, "homepage source has no Stripe Payment Link hrefs")
     check(not re.search(r"(?:drive|docs)\.(?:google|usercontent)", src, re.I), "homepage source has no Drive links")
@@ -255,23 +256,24 @@ def main() -> int:
     check(gender is None, "new editorial copy has no gender words" + ("" if gender is None else f": {gender.group(0)}"))
 
     check("CyberDad Kit LLC, PO Box 940061, Maitland, FL 32794" in src, "homepage footer still has the PO Box address line")
-    check('<figcaption>Example with a fictional business, not a real company or client.</figcaption>' in src,
-          "hero figcaption uses a comma, not an em or en dash")
-    cap = re.search(r"<figcaption>(.*?)</figcaption>", src, re.S)
-    check(bool(cap) and "—" not in cap.group(1) and "–" not in cap.group(1) and "&mdash;" not in cap.group(1) and "&ndash;" not in cap.group(1),
-          "hero figcaption has no em or en dash")
-    check('<div class="footer-brand-desc">CyberDad Kit Sites, a service of CyberDad Kit LLC. Fixed prices, handled by email.</div>' in src,
-          "Kit Sites home footer line uses the Proofreader wording")
+    check('<div class="footer-brand-desc">Paycheck Planner and printable kits from CyberDad Kit LLC.</div>' in src,
+          "Planner home footer line is present")
     desc = re.search(r'<div class="footer-brand-desc">(.*?)</div>', src, re.S)
     check(bool(desc) and "—" not in desc.group(1) and "–" not in desc.group(1) and "&mdash;" not in desc.group(1) and "&ndash;" not in desc.group(1),
-          "Kit Sites home footer line has no em or en dash")
+          "home footer line has no em or en dash")
+    check('href="/sites/"' in src, "homepage footer still links to /sites/")
 
     if SITE.is_file():
         built = SITE.read_text(encoding="utf-8")
         b_ev = built.find('id="year-round"')
         b_hol = built.find('id="holiday-picks"')
         check(b_ev != -1 and b_hol != -1 and b_ev < b_hol, "built homepage has Evergreen before Holiday")
-        check(re.search(r'href="https://buy\.stripe\.com/', built) is None, "built homepage has no Stripe Payment Link hrefs")
+        # The Planner hero Buy button is the only Payment Link on the homepage (href from _data/paycheck_planner.yml).
+        yml = (ROOT / "_data" / "paycheck_planner.yml").read_text(encoding="utf-8")
+        planner_url = re.search(r'^stripe_url_planner:\s*"([^"]+)"', yml, re.M).group(1)
+        built_buys = re.findall(r'href="(https://buy\.stripe\.com/[^"]+)"', built)
+        check(built_buys == [planner_url], f"built homepage Payment Link hrefs are only the planner yml URL (found {built_buys})")
+        check("checkout.stripe.com" not in built, "built homepage has no checkout.stripe.com href")
         check('href="/screen-free/"' in built and "14.99" in built, "built homepage still prices Screen-Free at $14.99 and links to /screen-free/")
         for href in [c["href"] for c in EVERGREEN + HOLIDAY] + ["/holiday/", SAMPLE_HREF]:
             check(built_target(href) is not None, f"built target exists for {href}")

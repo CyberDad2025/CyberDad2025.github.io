@@ -336,7 +336,9 @@ home = HOME.read_text(encoding="utf-8") if HOME.is_file() else ""
 hero_inc_path = ROOT / "_includes" / "home-planner-hero.html"
 hero_inc = hero_inc_path.read_text(encoding="utf-8") if hero_inc_path.is_file() else ""
 check("pp-home-friday" not in home and "Paycheck Planner Friday callout" not in home and "pp-home-cta" not in home, "homepage no longer has the old lower planner callout (id=pp-home-friday)")
-check(home.count("{% include home-planner-hero.html %}") == 1 and home.split("---", 2)[2].count("/paycheck-planner/") == 0, "homepage has exactly one planner promo, the include (no other /paycheck-planner/ link in index.html)")
+check(home.count("{% include home-planner-hero.html %}") == 1, "homepage has exactly one planner promo include")
+# Footer may link to /paycheck-planner/; the include remains the only planner promo block.
+check(home.count('id="pp-home-hero"') == 0, "planner hero markup lives in the include, not inlined in index.html")
 check(HEADLINE in hero_inc and "Google Sheets and Excel" in hero_inc and "US and Canada customers only" in hero_inc and "US customers only." not in hero_inc, "homepage planner block uses the relief headline and is US and Canada customers only")
 check("Find it Friday" not in home, "homepage no longer says Find it Friday")
 check("holiday.css" not in hero_inc and "festive" not in hero_inc, "homepage planner block does not use holiday or festive styles")
