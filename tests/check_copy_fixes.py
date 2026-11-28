@@ -75,6 +75,11 @@ SHIELD_HREF_RE = re.compile(r"""href\s*=\s*["'][^"']*shield-kit""", re.I)
 # the about-page "$47" product sentence, and the "$2 signup bonus" inside the
 # partner commission-rate list. No price token may be added or rewritten.
 ALLOWED_PRICE_REMOVALS = {
+    # jan1-price-1128: the Paycheck Planner is $19.99 from Jan 1, 2027, so the $14.99 launch price text is removed from these four pages.
+    "faq/index.html": Counter({"$14.99": 1}),
+    "guides/biweekly-paycheck-budget-template/index.html": Counter({"$14.99": 1}),
+    "guides/paycheck-to-paycheck-budget/index.html": Counter({"$14.99": 1}),
+    "start/index.html": Counter({"$14.99": 1}),
     "about.md": Counter({"$47": 1}),
     "affiliate-disclosure.html": Counter({"$2": 1}),
     # Follow-up SMALL 1117: drop the retired $11.99 Kids' Table + Gather & Play bundle price from the KT refund page.
@@ -109,7 +114,8 @@ ALLOWED_PRICE_ADDITIONS = {
     # are on main now (the product pages became redirect stubs), so they were dropped.
     # M-S65 sign-off pack: FAQ and Sites refund pages repeat already-live prices.
     # $1 is PRICE_RE's match on $1,499 (the comma cuts the token). No product price changed.
-    "faq/index.html": Counter({"$14.99": 1, "$19.99": 1, "$39": 1, "$499": 1, "$799": 1, "$1": 1, "$49": 1, "$89": 1, "$149": 1}),
+    # jan1-price-1128: main already carries these FAQ prices, so no price is added; only the $14.99 launch price is removed (see ALLOWED_PRICE_REMOVALS).
+    "faq/index.html": Counter(),
     "sites/refund/index.html": Counter({"$149": 1}),
 }
 ONE_PAGE_STUBS = {
@@ -410,13 +416,13 @@ def checkout_drift() -> tuple[list[str], list[str], list[str]]:
             continue
         # Paycheck Planner (feat/paycheck-planner-1127): new pages that read _data/paycheck_planner.yml. The pages carry no literal
         # buy.stripe.com href; the data file holds at most the planner and bundle Payment Links (placeholders until the CoS supplies them).
-        # Prices: $14.99 intro, $19.99 regular, $39 bundle.
+        # Prices: $19.99 planner (from Jan 1, 2027), $39 bundle.
         # The sample page uses a MailerLite embed slug from the data file, which is the only form reference allowed in these files.
-        # Marketing pass 1125: home planner block include. One planner Buy button ($14.99) whose href reads _data/paycheck_planner.yml.
+        # Marketing pass 1125: home planner block include. One planner Buy button ($19.99) whose href reads _data/paycheck_planner.yml.
         if name == "_includes/home-planner-hero.html":
             if STRIPE_RE.findall(new):
                 stripe_bad.append(name)
-            if set(PRICE_RE.findall(new)) - {"$14.99"}:
+            if set(PRICE_RE.findall(new)) - {"$19.99"}:
                 price_bad.append(name)
             continue
         # Marketing pass 1125: edits to existing planner pages (Buy on sample, intro price note) follow the same price and link rules.
@@ -426,7 +432,7 @@ def checkout_drift() -> tuple[list[str], list[str], list[str]]:
                     stripe_bad.append(name)
             elif STRIPE_RE.findall(new):
                 stripe_bad.append(name)
-            planner_prices = {"$14.99", "$19.99", "$39"}
+            planner_prices = {"$19.99", "$39"}
             # Sales-page demo aria-label already has $1,406.60, $1,321.60 and $200;
             # PRICE_RE also matches $1 from $1,406.60. Allow tokens already on origin/main.
             planner_prices = planner_prices | set(PRICE_RE.findall(old_raw or ""))

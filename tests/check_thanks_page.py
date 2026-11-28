@@ -164,13 +164,13 @@ def static_checks() -> None:
     check(not re.search(r"drive\.google|docs\.google", html + js), "no Drive or Docs delivery links on /thanks/")
     check("<form" not in html and 'type="email"' not in html and 'name="' not in html.split("<main")[-1].split("</main>")[0],
           "no form and no PII fields on the page")
-    check("$14.99" not in vis and "$39" not in vis and "14.99" not in vis, "visible copy has no prices")
+    check("$19.99" not in vis and "$39" not in vis and "19.99" not in vis, "visible copy has no prices")
     check("{% include paycheck-planner-footer.html %}" in html, "uses the planner footer include")
 
-    check("price: 14.99" in js and "price: 39.00" in js, "thanks.js product map has 14.99 and 39.00")
-    check('price_planner: "14.99"' in yml and 'price_bundle: "39.00"' in yml and 'price_currency: "USD"' in yml,
-          "yml current live prices are 14.99 and 39.00 USD")
-    check("price: 14.99" in pjs and "price: 39.00" in pjs, "planner JS product map still has 14.99 and 39.00")
+    check("price: 19.99" in js and "price: 39.00" in js and "price: 14.99" not in js, "thanks.js product map has 19.99 and 39.00")
+    check('price_planner: "19.99"' in yml and 'price_bundle: "39.00"' in yml and 'price_currency: "USD"' in yml,
+          "yml current live prices are 19.99 and 39.00 USD")
+    check("price: 19.99" in pjs and "price: 39.00" in pjs and "price: 14.99" not in pjs, "planner JS product map has 19.99 and 39.00")
     check("item_id: 'paycheck-planner'" in js and "item_id: 'paycheck-planner-plus-bundle'" in js,
           "item ids match the planner product map")
     check("gtag('event', 'purchase'" in js or 'gtag("event", "purchase"' in js or "window.gtag('event', 'purchase'" in js,
@@ -286,9 +286,9 @@ def browser_checks() -> dict:
         check(len(purch) == 1, "planner visit fires exactly one purchase gtag event")
         params = (purch[0].get("params") if purch else {}) or {}
         check(params.get("transaction_id") == s1, "transaction_id equals session_id")
-        check(params.get("currency") == "USD" and params.get("value") == 14.99, "planner value is 14.99 USD")
+        check(params.get("currency") == "USD" and params.get("value") == 19.99, "planner value is 19.99 USD")
         items = params.get("items") or []
-        check(bool(items) and items[0].get("item_id") == "paycheck-planner" and items[0].get("price") == 14.99
+        check(bool(items) and items[0].get("item_id") == "paycheck-planner" and items[0].get("price") == 19.99
               and items[0].get("quantity") == 1, "planner items[] match the product map")
         check("email" not in json.dumps(params).lower() and "phone" not in json.dumps(params).lower(),
               "purchase payload has no PII")
@@ -297,8 +297,8 @@ def browser_checks() -> dict:
         if collected:
             c0 = collected[0]
             check(c0.get("tid") == "G-5B1LNCPB56" and c0.get("transaction_id") == s1
-                  and c0.get("currency") == "USD" and c0.get("value") in ("14.99", "14.990"),
-                  f"captured collect payload is purchase 14.99 USD tid G-5B1LNCPB56 ({c0})")
+                  and c0.get("currency") == "USD" and c0.get("value") in ("19.99", "19.990"),
+                  f"captured collect payload is purchase 19.99 USD tid G-5B1LNCPB56 ({c0})")
 
         # Same context so sessionStorage/localStorage dedupe is visible.
         before_reload = len(collect_seen)
@@ -340,7 +340,7 @@ def browser_checks() -> dict:
         p5 = (purch5[0].get("params") if purch5 else {}) or {}
         check(len(purch5) == 1 and p5.get("traffic_type") == "internal" and p5.get("qa") == "1",
               "qa=1 purchase is tagged traffic_type=internal and qa=1")
-        check(p5.get("value") == 14.99, "qa purchase still carries the real price in the payload (filterable, not a buyer in reports once the Internal Traffic filter is Active)")
+        check(p5.get("value") == 19.99, "qa purchase still carries the real price in the payload (filterable, not a buyer in reports once the Internal Traffic filter is Active)")
 
         check(r1["heading"] == "Thank you for your purchase", "page heading is the thank-you line")
         check(len(stripe_seen) == 0, "no request to buy.stripe.com or checkout.stripe.com")
