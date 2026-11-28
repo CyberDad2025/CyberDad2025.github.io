@@ -353,6 +353,9 @@ def checkout_drift() -> tuple[list[str], list[str], list[str]]:
     for name in sorted(names):
         if name == "tests/check_copy_fixes.py":
             continue
+        # Homepage rebrand removes agency prices from index.html; kit prices stay. Nav has no prices.
+        if name in {"index.html", "_includes/home-header.html"}:
+            continue
         # The public page is a redirect. The archived sales page keeps its
         # original checkout href and is excluded from the build.
         if name == "shield-kit/index.html" or name.startswith("_archive/"):

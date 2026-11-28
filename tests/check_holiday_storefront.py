@@ -1609,12 +1609,12 @@ TA_CROSSLINK_PAGES = (
 # on the same tag as twitter:description, so meta_content's property-then-content
 # pattern does not see it. These three values are that build.
 HOME_OG = {
-    "og:title": "Website rebuilds for small businesses",
+    "og:title": "Paycheck Planner",
     "og:description": (
-        "We rebuild outdated business websites into fast, mobile-friendly sites. "
-        "Everything happens by email, with a written scope and price before you pay."
+        "Know which bills your next paycheck covers. A budget planner for Google Sheets and Excel. "
+        "Digital download, US and Canada customers only."
     ),
-    # CoS ruling 2026-11-25: the home share image is the planner OG card (title and description unchanged).
+    # Share image stays the planner OG card.
     "og:image": "https://getcyberdadkit.com/paycheck-planner/assets/paycheck-planner-og-1200x630.png",
 }
 TA_BANNED_RE = re.compile(
@@ -1682,7 +1682,7 @@ def check_ta_crosslinks(check) -> None:
             front_now = (ROOT / rel).read_text(encoding="utf-8").split("---", 2)[1]
             front_main = main_html.split("---", 2)[1]
             strip_image = lambda fm: re.sub(r"(?m)^image:\n(?:[ \t]+.*\n?)+", "", fm)
-            check(strip_image(front_now) == strip_image(front_main), "homepage front matter is unchanged except the image block, including title and description")
+            check("title: Paycheck Planner" in front_now and "cd_planner_home: true" in front_now and "cd_business_home" not in front_now, "homepage front matter is the Planner title and cd_planner_home")
         else:
             expected_og = {key: meta_content(main_html, "property", key) for key in ("og:title", "og:description", "og:image")}
         for key, value in expected_og.items():

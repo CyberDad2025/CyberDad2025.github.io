@@ -19,6 +19,11 @@
     {%- endif %}
     {%- comment -%} SEO-only: jekyll-seo-tag renders the single <title>, meta description, canonical, Open Graph and Twitter tags in <head>. {%- endcomment %}
     {%- capture cd_seo %}{% seo %}{% endcapture %}
+    {%- comment -%} Planner homepage (cd_planner_home): keep CyberDadKit title and og:site_name, leave Person and agency Organization description off this page, and name the layout WebSite schema CyberDadKit. The agency homepage flag (cd_business_home) is unchanged for any page that still sets it. {%- endcomment %}
+    {%- assign cd_planner_home = false -%}
+    {%- if page.cd_planner_home or page.url == "/" or page.url == "/index.html" -%}
+    {%- assign cd_planner_home = true -%}
+    {%- endif %}
     {%- if page.cd_business_home %}
     {%- comment -%} P59: on the business homepage only, the title suffix and og:site_name say "CyberDad Kit Sites" instead of the sitewide site.title (_config title unchanged). {%- endcomment -%}
     {%- assign cd_seo = cd_seo | replace: ' | CyberDadKit</title>', ' | CyberDad Kit Sites</title>' | replace: 'property="og:site_name" content="CyberDadKit"', 'property="og:site_name" content="CyberDad Kit Sites"' %}
@@ -38,7 +43,7 @@
 {{ cd_line }}
     {%- endunless -%}
     {%- endfor %}
-    {%- if page.cd_business_home %}{% include site-verification.html %}{% endif %}
+    {%- if page.cd_business_home or cd_planner_home %}{% include site-verification.html %}{% endif %}
 
     <link rel="stylesheet" href="{{ '/assets/css/style.css' | relative_url }}">
 
@@ -53,7 +58,7 @@
       "alternateName": "CyberDad Kit Sites",
       "url": "https://getcyberdadkit.com",
       "logo": "https://getcyberdadkit.com/assets/logo.png",
-      {%- unless page.cd_business_home %}
+      {%- unless page.cd_business_home or cd_planner_home %}
       "description": "CyberDad Kit Sites rebuilds small-business websites so they work on phones and load fast, with the price shown up front and the scope in writing by email before you pay.",
       {%- endunless %}
       "founder": {
@@ -74,8 +79,8 @@
     }
     </script>
 
-    {%- comment -%} P59: the Person block is left out on the business homepage (cd_business_home) only. {%- endcomment -%}
-    {%- unless page.cd_business_home %}
+    {%- comment -%} Person block is left out on the business homepage and on the Planner homepage. {%- endcomment -%}
+    {%- unless page.cd_business_home or cd_planner_home %}
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -119,7 +124,7 @@
       "@type": "WebSite",
       "@id": "https://getcyberdadkit.com/#website",
       "url": "https://getcyberdadkit.com",
-      "name": "CyberDad Kit Sites",
+      "name": "{% if cd_planner_home %}CyberDadKit{% else %}CyberDad Kit Sites{% endif %}",
       "publisher": {
         "@id": "https://getcyberdadkit.com/#organization"
       },
