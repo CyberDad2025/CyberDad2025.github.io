@@ -38,6 +38,8 @@ body.pp {
 .pp-btn:hover, .pp-btn:focus-visible { background: var(--pp-gold-hover); }
 .pp-btn-alt { background: #fff; border: 2px solid var(--pp-navy); }
 .pp-btn-alt:hover, .pp-btn-alt:focus-visible { background: var(--pp-warm-2); }
+body.pp #pp-buy-bundle { background: #fff; border-color: var(--pp-navy); }
+body.pp #pp-buy-bundle:hover, body.pp #pp-buy-bundle:focus-visible { background: var(--pp-warm-2); }
 .pp-btn:focus-visible, .pp a:focus-visible { outline: 3px solid var(--pp-navy); outline-offset: 2px; }
 .pp-small { font-size: .92rem; color: var(--pp-muted); }
 .pp-card { border: 1px solid var(--pp-line); border-radius: .8rem; background: var(--pp-warm-2); padding: 1.1rem 1.2rem; }
@@ -131,6 +133,7 @@ body.pp #pp-page-demo .pp-demo-video {
 .pp-stack { list-style: none; margin: 0 0 .9rem; padding: 0; }
 .pp-stack li { position: relative; padding-left: 1.6rem; margin: .35rem 0; }
 .pp-stack li::before { content: ""; position: absolute; left: .25rem; top: .35em; width: .4rem; height: .75rem; border: solid var(--pp-green); border-width: 0 3px 3px 0; transform: rotate(45deg); }
+.pp-deadline { margin: 0 0 .6rem; color: var(--pp-navy); font-size: 1rem; }
 .pp-urgency { margin: 0 0 .8rem; font-weight: 600; color: var(--pp-navy); }
 .pp-refund-line { margin: .35rem 0 .4rem; font-size: .95rem; font-weight: 600; color: var(--pp-green); }
 body.pp .pp-price-note { color: var(--pp-ink); font-weight: 600; }
@@ -147,29 +150,24 @@ body.pp .pp-price-note { color: var(--pp-ink); font-weight: 600; }
   .pp-hero h1 { font-size: 1.35rem; line-height: 1.15; margin: 0; order: 1; }
   body.pp .pp-lede { display: none; }
   .pp-hero .pp-shot { order: 2; }
-  body.pp .pp-hero .pp-shot img {
-    height: 8.6rem;
-    max-height: 8.6rem;
-    width: 100%;
-    object-fit: cover;
-    object-position: center bottom;
-  }
+  body.pp .pp-hero .pp-shot img { height: auto; max-height: none; width: 100%; }
   body.pp .pp-hero .pp-shot figcaption { margin-top: .15rem; font-size: .82rem; }
   body.pp .pp-hero .pp-badge { top: auto; right: .35rem; bottom: .25rem; font-size: .72rem; padding: .15rem .5rem; }
-  .pp-how { order: 3; padding: 0; }
+  body.pp #pp-deadline { order: 3; margin: .1rem 0 0; font-size: .9rem; line-height: 1.3; }
+  body.pp #checkout { order: 4; }
+  body.pp #checkout .pp-btn, body.pp .pp-cta-mid .pp-btn { display: block; text-align: center; }
+  body.pp #pp-checkout-line { order: 5; margin: .15rem 0 0; }
+  .pp-refund-line { order: 6; margin: 0; font-size: .8rem; line-height: 1.25; }
+  body.pp .pp-price-note { order: 7; margin: 0; font-size: .78rem; line-height: 1.28; }
+  .pp-how { order: 8; padding: 0; }
   .pp-how h2 { font-size: 1rem; margin: 0 0 .15rem; }
   .pp-how .pp-list { margin: 0; padding-left: 1.15rem; }
   .pp-how li { margin: .08rem 0; font-size: .82rem; line-height: 1.25; }
   .pp-how > p { display: none; }
-  body.pp .pp-price-note { order: 4; margin: 0; font-size: .78rem; line-height: 1.28; }
-  .pp-refund-line { order: 5; margin: 0; font-size: .8rem; line-height: 1.25; }
-  body.pp #checkout { order: 6; }
-  body.pp #checkout .pp-btn, body.pp .pp-cta-mid .pp-btn { display: block; text-align: center; }
-  body.pp #pp-checkout-line { order: 7; margin: .15rem 0 0; }
-  body.pp #pp-value-stack { order: 8; margin: .4rem 0 0; }
-  body.pp #pp-urgency { order: 9; margin: .3rem 0 0; }
-  body.pp #pp-trust { order: 10; margin: .3rem 0 0; }
-  body.pp #pp-sample-line { order: 11; }
+  body.pp #pp-value-stack { order: 9; margin: .4rem 0 0; }
+  body.pp #pp-urgency { order: 10; margin: .3rem 0 0; }
+  body.pp #pp-trust { order: 11; margin: .3rem 0 0; }
+  body.pp #pp-sample-line { order: 12; }
   .pp-sticky:not([hidden]) { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; align-items: center; justify-content: space-between; gap: .6rem; padding: .55rem .8rem calc(.55rem + env(safe-area-inset-bottom)); background: #fff; border-top: 2px solid var(--pp-gold); box-shadow: 0 -4px 14px rgba(20,48,79,.15); }
   .pp-sticky-text { margin: 0; display: flex; flex-direction: column; font-size: .88rem; line-height: 1.25; color: var(--pp-ink); }
   .pp-sticky-btn { padding: .6rem 1rem; white-space: nowrap; }
