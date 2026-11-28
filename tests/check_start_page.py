@@ -23,7 +23,7 @@ HEADER = ROOT / "_includes" / "home-header.html"
 PRIVACY = ROOT / "cyberdadkit-privacy-policy.html"
 BUYERS_TAG = "{% include what-buyers-say.html %}"
 DEMO_SRC = 'data-src="/paycheck-planner/assets/page-paycheck-planner-demo.mp4"'
-PRICE_LINE = "$19.99"
+PRICE_LINE = "The price is $19.99, one-time, in USD."
 REFUND_SENTENCE = "You may request a full refund for any reason within 7 days of your purchase date."
 HEADLINE = "Paid every two weeks? See which bills each check covers."
 SUPPORTING = "Most years, two months bring a third paycheck. Start here to see which bills each check covers, including those months."
@@ -104,7 +104,7 @@ def main() -> int:
     check("paycheck-planner-still-2-bills.webp" in text, "start reuses the existing Bills sample view")
     check("still-3-sinking-funds" not in text and "still-4-savings-goals" not in text, "start does not use Plus Bundle sinking-fund or savings-goal stills")
     check(REFUND_SENTENCE in text, "start uses the 7-day refund sentence")
-    check(PRICE_LINE in text, "price line is the short form of the live planner price")
+    check(PRICE_LINE in text, "price line is the unified $19.99 wording")
     check('id="start-buy-planner" href="/paycheck-planner/"' in text, "start Buy CTA goes to /paycheck-planner/, not Stripe")
     check(PLANNER_BUTTON in text, "planner button label matches final copy")
     check(PLANNER_UNDER in text, "line under the planner button matches final copy")

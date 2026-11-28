@@ -39,7 +39,7 @@ REFUND_PLANNER = ('Paycheck Planner is a digital product. You may request a full
 REFUND_BUNDLE = ('Paycheck Planner Plus Bundle is a digital product. You may request a full refund for any reason within 7 days of your purchase date. Email ruel@getcyberdadkit.com with the email address used for purchase and your order reference. Never send card details. Refunds are returned to the original payment method. No physical return is required. This policy applies only to Paycheck Planner Plus Bundle and does not limit your statutory rights.')
 REFUND_TEXT = REFUND_PLANNER + " " + REFUND_BUNDLE
 HEADLINE = "Know which bills your next paycheck covers."
-PLANNER_PRICE_NOTE = "$19.99 one-time"
+PLANNER_PRICE_NOTE = "The price is $19.99, one-time, in USD"
 EXCEL_FAQ = "No. It works in Google Sheets with a free Google account, and in Excel. Both versions are included."
 HOW_GET = ("Right after you pay, Stripe's hosted confirmation screen shows real links to your Google Sheets copy and the Excel (.xlsx) file. "
            "Plus Bundle purchases also include The January Money Reset PDF. Save those files now. If you need the links again, email ruel@getcyberdadkit.com with the email address you used at checkout.")
@@ -226,10 +226,12 @@ if kit_m:
 check(prices(html["bundle"]) == {"$39"}, f"[bundle] only price is $39: {sorted(prices(html['bundle']))}")
 check(prices(html["sample"]) == {"$19.99"}, f"[sample] the only price is $19.99: {sorted(prices(html['sample']))}")
 check(prices(html["refund"]) == set(), "[refund] shows no prices")
-check(PLANNER_PRICE_NOTE + ". Prices in USD. Google Sheets and Excel. Instant download. US and Canada customers only. Nothing is shipped." in sales_vis, "[sales] hero states $19.99 one-time")
+check(PLANNER_PRICE_NOTE + ". Google Sheets and Excel. Instant download. US and Canada customers only. Nothing is shipped." in sales_vis, "[sales] hero states the unified $19.99 price line")
 check("<h3>Paycheck Planner, $19.99</h3>" in html["sales"], "[sales] What's inside heading states the current price")
 check(not re.search(r"launch price|Launch price|December 31, 2026|going up|pp-deadline", html["sales"] + html["sample"]), "[sales, sample] no launch-price, deadline or price-rise line")
 check("Get the Paycheck Planner, $19.99" in html["sales"] and "Get the Plus Bundle, $39" in html["sales"], "[sales] both Buy labels carry their price")
+FAQ_PRICE = "The Paycheck Planner is $19.99, one-time, in USD. It works in Google Sheets and Excel. US and Canada customers only."
+check(html["sales"].count(FAQ_PRICE) == 2 and FAQ_PRICE in visible_text(html["sales"]), "[sales] price FAQ answer is identical in JSON-LD and visible copy")
 check("not financial, tax or legal advice" in sales_vis.lower() and "planning tool" in sales_vis, "[sales] says planning tool, not financial advice")
 check(HEADLINE in html["sales"] and html["sales"].count("Know exactly") == 0 and "whether you can afford the next thing on your list" in html["sales"], "[sales] headline is the relief line with no 'exactly'")
 check("Living money" in sales_vis and "spending money" not in sales_vis.lower(), "[sales] uses Living money, not spending money")
@@ -248,7 +250,7 @@ check(HOW_GET in visible_text(html["bundle"]), "[bundle] uses the How do I get i
 check("For personal use only. Please do not resell, rehost or share the file." in sales_vis, "[sales] use-terms line is the Proofreader wording")
 check('<p id="sales-refund-planner">' in html["sales"] and '<p id="sales-refund-bundle">' in html["sales"], "[sales] planner and bundle refund paragraphs are separate p tags")
 check('id="us-eligibility"' not in html["sales"] and US_ONLY in html["sales"], "[sales] drops the repeated eligibility hero line; banner, FAQ and footnote keep it")
-check("The price is $19.99. One-time payment. Prices in USD. US and Canada customers only." in visible_text(html["sample"]), "[sample] price line states the current price")
+check("The price is $19.99, one-time, in USD. US and Canada customers only." in visible_text(html["sample"]), "[sample] price line is the unified wording")
 check("Add debt payoff, savings goals, sinking funds and a 2027 year view." in visible_text(html["bundle"]), "[bundle] lede adds debt, savings, sinking funds and a 2027 year view")
 check("Includes everything in the Paycheck Planner" in visible_text(html["bundle"]), "[bundle] includes-everything heading is the Proofreader wording")
 check("Plus everything in the Paycheck Planner" not in html["bundle"], "[bundle] no longer says Plus everything")
