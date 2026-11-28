@@ -45,6 +45,7 @@ TRAVEL_PAYMENT_URL = "https://buy.stripe.com/00waEW4ea3Q4eP3f2Dds40g"
 # Plain product-name link. Not a buy button.
 TA_PRODUCT_LINK = '<a href="/holiday/travel-adventure/">The Great Thanksgiving Travel Adventure</a>'
 BUY_HREF_RE = re.compile(r'href="(https://buy\.stripe\.com/[^"]+)"')
+SOCIAL_URLS = {"https://www.pinterest.com/cyberdadkit", "https://www.tiktok.com/@thecyberdadkit", "https://www.youtube.com/@CyberDadKit"}
 # buy.stripe.com href counts on /holiday/ and /holiday/sample/ at e8d9b220.
 UNCHANGED_BUY_HREFS = Counter({
     "https://buy.stripe.com/00waEW4ea3Q4eP3f2Dds40g": 1,
@@ -624,6 +625,10 @@ def main() -> int:
                 continue
             if href in EXTRA_HOLIDAY_PAYMENT_URLS:
                 check(page_name == "storefront", f"extra holiday payment link stays on the product page: {href}")
+                continue
+            if href in SOCIAL_URLS:
+                # Footer social links (planner-conv-1128): the only external links allowed on the storefront.
+                check(page_name == "storefront", f"social link stays in the storefront footer: {href}")
                 continue
             if href == "{{ site.data.screen_free.stripe_link }}":
                 # Screen-Free card Buy href reads _data/screen_free.yml stripe_link.
