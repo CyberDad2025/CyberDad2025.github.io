@@ -29,7 +29,7 @@ check("title: Paycheck Planner\n" in _fm and "description: Know which bills your
 check(home.count(TAG) == 1, "home includes the planner block once")
 check(home.index("{% include home-header.html %}") < home.index(TAG) < home.index('<section class="home-kits" id="kits"'), "planner block sits after the header include and before the kits section")
 check('href="{{ pp.stripe_url_planner }}"' in inc and "{%- assign pp = site.data.paycheck_planner -%}" in inc and "buy.stripe.com" not in inc and "checkout.stripe.com" not in inc, "Buy href reads _data/paycheck_planner.yml, no literal Stripe URL")
-check('data-pp-ref="planner"' in inc and 'data-price="14.99"' in inc and 'data-list-id="home-planner"' in inc and 'data-product="Paycheck Planner"' in inc, "Buy carries data-pp-ref and the GA data attributes")
+check('data-pp-ref="planner"' in inc and 'data-price="{{ pp.price_planner }}"' in inc and 'data-list-id="home-planner"' in inc and 'data-product="Paycheck Planner"' in inc, "Buy carries data-pp-ref and the GA data attributes")
 check(inc.count('<script src="/paycheck-planner/assets/paycheck-planner.js" defer></script>') == 1, "block loads the shared planner JS once (click attribution)")
 check(">Get the Paycheck Planner, $14.99</a>" in inc, "Buy label is exact")
 check("US and Canada customers only" in inc and "Prices in USD" in inc, "US and Canada wording and USD note present")

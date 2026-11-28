@@ -112,8 +112,17 @@ for name, text in html.items():
 
 # Cross links and targets
 check("/guides/budget-by-paycheck/" in html["hub"] and "/guides/bills-before-payday/" in html["hub"]
-      and "/guides/three-paycheck-months-2027/" in html["hub"] and "/guides/january-budget-reset/" in html["hub"],
-      "hub links all four guides")
+      and "/guides/three-paycheck-months-2027/" in html["hub"] and "/guides/january-budget-reset/" in html["hub"]
+      and "/guides/biweekly-paycheck-budget-template/" in html["hub"] and "/guides/paycheck-to-paycheck-budget/" in html["hub"],
+      "hub links all six guides")
+check('href="/guides/biweekly-paycheck-budget-template/">Biweekly Paycheck Budget Template</a>' in html["hub"],
+      "hub card title is the biweekly guide title")
+check("A biweekly paycheck budget template shows which check pays which bill. See a sample table and get a free Mini Sheet. US and Canada customers only." in html["hub"],
+      "hub card uses the biweekly guide description")
+check('href="/guides/paycheck-to-paycheck-budget/">Paycheck to Paycheck Budget Guide</a>' in html["hub"],
+      "hub card title is the paycheck-to-paycheck guide title")
+check("Paycheck to paycheck budget guide: learn whether the gap is timing or spending, with a sample table and a free Mini Sheet. US and Canada customers only." in html["hub"],
+      "hub card uses the paycheck-to-paycheck guide description")
 sales = (ROOT / "paycheck-planner" / "index.html").read_text(encoding="utf-8")
 check(all(s in sales for s in ("/guides/budget-by-paycheck/", "/guides/bills-before-payday/",
       "/guides/three-paycheck-months-2027/", "/guides/january-budget-reset/", "/guides/")),

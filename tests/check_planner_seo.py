@@ -96,6 +96,7 @@ def render_liquid(html: str, values: dict[str, str]) -> str:
     out = out.replace("{{ pp.price_planner }}", values["price_planner"])
     out = out.replace("{{ pp.price_bundle }}", values["price_bundle"])
     out = out.replace("{{ pp.price_currency }}", values["price_currency"])
+    out = out.replace("{{ pp.price_valid_until }}", values["price_valid_until"])
     return out
 
 
@@ -103,6 +104,7 @@ yml_text = (ROOT / "_data" / "paycheck_planner.yml").read_text(encoding="utf-8")
 values = yml_values(yml_text)
 check(values.get("price_planner") == "14.99", "yml planner price is 14.99")
 check(values.get("price_bundle") == "39.00" and values.get("price_currency") == "USD", "yml bundle price is 39.00 USD")
+check(values.get("price_valid_until") == "2026-12-31", "yml price_valid_until is 2026-12-31")
 check("price_planner_regular" not in values and "price_planner_regular_from" not in values, "yml has no build-time 2027 price flip keys")
 check(len(re.findall(r"https://buy\.stripe\.com/[A-Za-z0-9]+", yml_text)) == 2, "yml still has only the two existing Stripe Payment Links")
 
@@ -129,7 +131,17 @@ for name, spec in PAGES.items():
     for field, value in (("description", desc), ("og:title", og_title), ("og:description", og_desc), ("twitter:title", tw_title), ("twitter:description", tw_desc)):
         check(value is not None and not PRICE_IN_PREVIEW.search(value), f"{label} {field} has no price")
     check(canonical == spec["canonical"], f"{label} canonical is {spec['canonical']}")
-    check(og_url == spec["url"] and og_type == "website", f"{label} og:url is the page and og:type is website")
+    if name == "sales":
+        check(og_url == spec["url"] and og_type == "product", f"{label} og:url is the page and og:type is product")
+        amt = first_tag(html, r'<meta property="product:price:amount" content="([^"]*)"')
+        cur = first_tag(html, r'<meta property="product:price:currency" content="([^"]*)"')
+        avail = first_tag(html, r'<meta property="product:availability" content="([^"]*)"')
+        check(amt == "{{ pp.price_planner }}", f"{label} product:price:amount reads pp.price_planner")
+        check(cur == "{{ pp.price_currency }}", f"{label} product:price:currency reads pp.price_currency")
+        check(avail == "in stock", f"{label} product:availability is in stock")
+    else:
+        check(og_url == spec["url"] and og_type == "website", f"{label} og:url is the page and og:type is website")
+        check('property="product:price:amount"' not in html, f"{label} has no product:price:amount tag")
     check(og_image == "https://getcyberdadkit.com/paycheck-planner/assets/paycheck-planner-og-1200x630.png", f"{label} og:image is the existing 1200x630 planner image")
     check(tw_card == "summary_large_image", f"{label} twitter:card is summary_large_image")
     check(re.search(r"(?s)^---.*?sitemap:\s*true.*?---", html) is not None, f"{label} front matter has sitemap: true")
@@ -144,6 +156,8 @@ for name, spec in PAGES.items():
         offer = product.get("offers") or {}
         expected_price = offer_price(values, name)
         check(product.get("name") == spec["name"], f"{label} Product name is {spec['name']}")
+        if name == "sales":
+            check(product.get("url") == spec["url"], f"{label} Product url is the canonical page")
         check(product.get("description") == spec["desc"], f"{label} Product description matches the meta description")
         check(product.get("image") == "https://getcyberdadkit.com/paycheck-planner/assets/paycheck-planner-og-1200x630.png", f"{label} Product image is the og image")
         check(brand_name == "CyberDad Kit", f"{label} brand is CyberDad Kit")
@@ -151,6 +165,7 @@ for name, spec in PAGES.items():
         check(offer.get("price") == expected_price, f"{label} Offer price is {expected_price}")
         if name == "sales":
             check(offer.get("priceValidUntil") == "2026-12-31", f"{label} Offer priceValidUntil is 2026-12-31")
+            check('"priceValidUntil":"{{ pp.price_valid_until }}"' in html, f"{label} priceValidUntil reads pp.price_valid_until")
         else:
             check("priceValidUntil" not in offer, f"{label} Offer has no priceValidUntil")
         check(offer.get("priceCurrency") == "USD", f"{label} Offer priceCurrency is USD")
@@ -186,10 +201,38 @@ if SITE and (SITE / "sitemap.xml").is_file():
                 check(offer.get("price") == offer_price(values, name), f"[built {name}] Offer price matches yml")
                 if name == "sales":
                     check(offer.get("priceValidUntil") == "2026-12-31", "[built sales] Offer priceValidUntil is 2026-12-31")
+                    check(product.get("url") == spec["url"], "[built sales] Product url is the canonical page")
+                    check(first_tag(bhtml, r'<meta property="og:type" content="([^"]*)"') == "product", "[built sales] og:type is product")
+                    check(first_tag(bhtml, r'<meta property="product:price:amount" content="([^"]*)"') == values["price_planner"], "[built sales] product:price:amount is 14.99")
+                    check(first_tag(bhtml, r'<meta property="product:price:currency" content="([^"]*)"') == "USD", "[built sales] product:price:currency is USD")
+                    check(first_tag(bhtml, r'<meta property="product:availability" content="([^"]*)"') == "in stock", "[built sales] product:availability is in stock")
                 check("aggregateRating" not in product and "review" not in product, f"[built {name}] Product JSON-LD has no aggregateRating or review")
         else:
             check(False, f"[built {name}] {spec['built']} is missing")
     check("/paycheck-planner/delivered" not in sm, "[built] delivered page is not in the sitemap")
+    # /sample/ redirect to the live mini sheet, same shape as /planner/.
+    sample_src = ROOT / "sample" / "index.html"
+    check(sample_src.is_file(), "sample/index.html exists")
+    if sample_src.is_file():
+        stub = sample_src.read_text(encoding="utf-8")
+        check('permalink: /sample/' in stub and "sitemap: false" in stub, "/sample/ front matter is a noindex redirect stub")
+        check('content="0; url=/paycheck-planner/sample/"' in stub, "/sample/ meta refresh points at /paycheck-planner/sample/")
+        check('location.replace("/paycheck-planner/sample/");' in stub, "/sample/ location.replace points at /paycheck-planner/sample/")
+        check('href="/paycheck-planner/sample/"' in stub, "/sample/ fallback link points at /paycheck-planner/sample/")
+        check('name="robots" content="noindex"' in stub, "/sample/ is noindexed")
+        check('href="https://getcyberdadkit.com/paycheck-planner/sample/"' in stub, "/sample/ canonical is the live mini sheet")
+        check("buy.stripe.com" not in stub and "checkout.stripe.com" not in stub, "/sample/ has no Stripe URL")
+    built_sample = SITE / "paycheck-planner" / "sample" / "index.html"
+    built_stub = SITE / "sample" / "index.html"
+    check(built_sample.is_file(), "[built] /paycheck-planner/sample/ exists")
+    check(built_stub.is_file(), "[built] /sample/ exists")
+    if built_stub.is_file():
+        bstub = built_stub.read_text(encoding="utf-8")
+        check('content="0; url=/paycheck-planner/sample/"' in bstub, "[built /sample/] meta refresh points at /paycheck-planner/sample/")
+        check('location.replace("/paycheck-planner/sample/");' in bstub, "[built /sample/] location.replace points at /paycheck-planner/sample/")
+        check('name="robots" content="noindex"' in bstub, "[built /sample/] is noindexed")
+    check("<loc>https://getcyberdadkit.com/sample/</loc>" not in sm, "[built] /sample/ is not in the sitemap")
+    check("<loc>https://getcyberdadkit.com/paycheck-planner/sample/</loc>" in sm, "[built] sitemap lists /paycheck-planner/sample/")
 else:
     print("NOTE: pass --site DIR after a jekyll build to assert the built sitemap and rendered JSON-LD.")
 
