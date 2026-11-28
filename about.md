@@ -3,7 +3,7 @@ layout: default
 no_ads: true
 title: "About CyberDadKit: Why I Started This"
 permalink: /about/
-description: "Ruel Miller is a U.S. Marine Corps veteran and CompTIA Security+ certified dad with hands-on SOC experience. Why I built CyberDadKit to help families protect themselves online."
+description: "Ruel Miller is a U.S. Marine Corps veteran and CompTIA Security+ certified dad with past hands-on SOC experience. Why I built CyberDadKit to help families protect themselves online."
 ---
 
 # Why CyberDadKit Exists
