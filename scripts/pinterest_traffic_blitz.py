@@ -96,7 +96,7 @@ def main():
 
         # Post to Pinterest (force homepage for all Pins)
         print("\n🎯 PINTEREST POSTING:")
-        pin_url = "https://cyberdad2025.github.io/?src=pinterest&utm_source=pinterest&utm_medium=pin&utm_campaign=traffic_blitz"
+        pin_url = "https://cyberdad2025.github.io/?src=pinterest&utm_source=pinterest&utm_medium=social&utm_campaign=traffic_blitz"
 
         # Overwrite the content_data url so Pinterest always uses the homepage
         content_data["url"] = pin_url  

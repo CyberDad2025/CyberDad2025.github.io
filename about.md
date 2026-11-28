@@ -1,9 +1,9 @@
 ---
 layout: default
 no_ads: true
-title: "About CyberDadKit — Why I Started This"
+title: "About CyberDadKit: Why I Started This"
 permalink: /about/
-description: "Ruel Miller is a U.S. Marine Corps veteran and CompTIA Security+ certified dad with hands-on SOC experience. Why I built CyberDadKit to help families protect themselves online."
+description: "Ruel Miller is a U.S. Marine Corps veteran and CompTIA Security+ certified dad with past hands-on SOC experience. Why I built CyberDadKit to help families protect themselves online."
 ---
 
 # Why CyberDadKit Exists
@@ -12,7 +12,7 @@ I'm Ruel Miller, a U.S. Marine Corps veteran and CompTIA Security+ certified dad
 
 By every other hour of the day I'm a dad. My family is into YouTube, kids' channels, and the kind of bright-colored autoplay rabbit holes every parent recognizes.
 
-Those two worlds don't usually talk to each other. The tools and playbooks I used in the SOC exist to protect large organizations' networks — not the Wi-Fi router in your living room. But the threats are the same shape: phishing, malware, social engineering, data theft. Just at a different scale.
+Those two worlds don't usually talk to each other. The tools and playbooks I used in the SOC exist to protect large organizations' networks, not the Wi-Fi router in your living room. But the threats are the same shape: phishing, malware, social engineering, data theft. Just at a different scale.
 
 CyberDadKit is me bridging that gap.
 
@@ -24,15 +24,15 @@ The pipeline is straightforward:
 
 **CISA advisories.** The U.S. Cybersecurity and Infrastructure Security Agency publishes verified threat intelligence daily. When I worked in a SOC, reading CISA bulletins was part of the job. For this site I subscribe to CISA's public feed and translate the family-relevant advisories into plain English. Every post based on a CISA alert links back to the original advisory so you can verify the source yourself.
 
-**Real incidents I've watched.** Patterns I saw in the SOC — phishing campaigns, credential stuffing, lateral movement — show up in home networks too. The attacker techniques don't change just because the target is a Chromebook in a kid's bedroom instead of an enterprise endpoint.
+**Real incidents I've watched.** Patterns I saw in the SOC (phishing campaigns, credential stuffing, lateral movement) show up in home networks too. The attacker techniques don't change just because the target is a Chromebook in a kid's bedroom instead of an enterprise endpoint.
 
 **Built for families like mine.** Every recommendation is written for a household like mine: shared devices, busy schedules, and screens in every room. If I wouldn't run it for my own family, I don't recommend it for yours.
 
 ## What this site is not
 
-It's not a parental control app. It's not a monitoring service. I don't sell software that tracks your kid's location or reads their messages. There are companies that do that, and some of them are decent — but that's not what this is.
+It's not a parental control app. It's not a monitoring service. I don't sell software that tracks your kid's location or reads their messages. There are companies that do that, and some of them are decent, but that's not what this is.
 
-It's also not generic AI content shipped to a content farm. I use AI as a translation tool — turning dense CISA bulletins into plain English faster than I could do alone — but every post passes through my own editorial review before it goes live. The recommendations come from my own training and analyst experience.
+It's also not generic AI content shipped to a content farm. I use AI as a translation tool to turn dense CISA bulletins into plain English faster than I could do alone. Every post passes through my own editorial review before it goes live. The recommendations come from my own training and past hands-on SOC experience.
 
 ## My credentials
 
@@ -41,7 +41,7 @@ It's also not generic AI content shipped to a content farm. I use AI as a transl
 - **U.S. Marine Corps** veteran
 - I read CISA, FBI/IC3, and FTC consumer alerts every weekday
 
-I'm not the most senior person in this field, and I won't pretend to be. There are 20-year veterans with deeper expertise. But I can bridge the language gap between SOC-grade threat intelligence and the questions a parent actually asks at the dinner table — and that's the gap this site fills.
+I'm not the most senior person in this field, and I won't pretend to be. There are 20-year veterans with deeper expertise. But I can bridge the language gap between SOC-grade threat intelligence and the questions a parent actually asks at the dinner table. That's the gap this site fills.
 
 ## How I make money
 
@@ -60,7 +60,7 @@ I read everything. I can't promise to reply to every message but I do try. If yo
 
 ## Methodology
 
-Posts get reviewed and updated when something changes. The "Last reviewed" date at the bottom of each post is the actual date I last reviewed it — not the original publish date. If you see a post older than 12 months without a recent review date, take the specific app-setting steps with a grain of salt. UIs change.
+Posts get reviewed and updated when something changes. The "Last reviewed" date at the bottom of each post is the actual date I last reviewed it, not the original publish date. If you see a post older than 12 months without a recent review date, take the specific app-setting steps with a grain of salt. UIs change.
 
-— Ruel Miller
+Ruel Miller
 U.S. Marine Corps veteran | CompTIA Security+ | Founder, CyberDadKit | Dad
