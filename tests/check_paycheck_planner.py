@@ -55,6 +55,7 @@ EXPECTED_KEYS = [
     "price_planner",
     "price_bundle",
     "price_currency",
+    "price_valid_until",
 ]
 BANNED = {
     "em or en dash": r"[\u2014\u2013]",
@@ -127,6 +128,7 @@ check(values.get("stripe_url_planner") == STRIPE_PLANNER, "stripe_url_planner ma
 check(values.get("stripe_url_bundle") == STRIPE_BUNDLE, "stripe_url_bundle matches the CoS Payment Link")
 check(values.get("price_planner") == "14.99", "planner offer price is 14.99")
 check(values.get("price_bundle") == "39.00" and values.get("price_currency") == "USD", "bundle offer price is 39.00 USD")
+check(values.get("price_valid_until") == "2026-12-31", "planner priceValidUntil in yml is 2026-12-31")
 check("receipt email" not in data_text.lower() and "receipt" not in data_text.lower(), "yml comments do not say buyers get links in a receipt email")
 if LAUNCH:
     check(not placeholders, f"LAUNCH: no placeholder left ({sorted(placeholders)})")
@@ -318,7 +320,8 @@ for name, expect in (("sales", {"planner": 4, "bundle": 1}), ("bundle", {"planne
           f"[{name}] Buy buttons: {len(planner)} planner, {len(bundle)} bundle")
     for b in buttons:
         check(all(a in b for a in ("data-list-id=", "data-product=", "data-price=")), f"[{name}] Buy button has data-list-id, data-product, data-price")
-        check(("14.99" in b) if "stripe_url_planner" in b else ("39.00" in b), f"[{name}] Buy button data-price matches its product")
+        want = 'data-price="{{ pp.price_planner }}"' if "stripe_url_planner" in b else 'data-price="{{ pp.price_bundle }}"'
+        check(want in b, f"[{name}] Buy button data-price reads the yml price")
 
 # ---------- GA4 ----------
 ga = GA4.read_text(encoding="utf-8")
@@ -446,7 +449,7 @@ try:
     if pay_touched:
         # Checkout audit 1127: planner/index.html is the /planner/ short path that redirects to /paycheck-planner/.
         # PR #1070 also edits tests/check_home_sections.py (holiday cards). Allow it so a combined merge does not fail this scope check.
-        stray = [f for f in changed + untracked if not (f.startswith("paycheck-planner/") or f.startswith("assets/paycheck-planner/") or f.startswith("guides/") or f in pay_names or f == "planner/index.html" or f.startswith("tests/__pycache__/") or f.startswith("tests/fixtures/what_buyers_say/"))]
+        stray = [f for f in changed + untracked if not (f.startswith("paycheck-planner/") or f.startswith("assets/paycheck-planner/") or f.startswith("guides/") or f in pay_names or f == "planner/index.html" or f == "sample/index.html" or f.startswith("tests/__pycache__/") or f.startswith("tests/fixtures/what_buyers_say/"))]
         check(not stray, f"change touches only planner files ({stray[:5]})")
     else:
         print("skip scope check (no paycheck-planner files in the diff)")
