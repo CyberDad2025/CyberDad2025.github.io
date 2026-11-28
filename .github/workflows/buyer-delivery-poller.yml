@@ -1,0 +1,48 @@
+name: Buyer delivery poller
+
+on:
+  workflow_dispatch:
+    inputs:
+      exclude_qa:
+        description: Optional. Set true to skip QA sessions (Stripe test mode or metadata.qa). Default includes them so the real-card QA test can reach the group.
+        required: false
+        type: boolean
+        default: false
+  # Enabling the schedule needs Ruel's yes.
+  # schedule:
+  #   - cron: '*/15 * * * *'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: buyer-delivery-poller
+  cancel-in-progress: false
+
+jobs:
+  poll:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Mask config
+        env:
+          STRIPE_RK: ${{ secrets.STRIPE_RK }}
+          MAILERLITE_TOKEN: ${{ secrets.MAILERLITE_TOKEN }}
+          MAILERLITE_GROUP_ID_PLANNER: ${{ vars.MAILERLITE_GROUP_ID_PLANNER }}
+          MAILERLITE_GROUP_ID_BUNDLE: ${{ vars.MAILERLITE_GROUP_ID_BUNDLE }}
+        run: |
+          if [ -n "$STRIPE_RK" ]; then echo "::add-mask::$STRIPE_RK"; fi
+          if [ -n "$MAILERLITE_TOKEN" ]; then echo "::add-mask::$MAILERLITE_TOKEN"; fi
+          if [ -n "$MAILERLITE_GROUP_ID_PLANNER" ]; then echo "::add-mask::$MAILERLITE_GROUP_ID_PLANNER"; fi
+          if [ -n "$MAILERLITE_GROUP_ID_BUNDLE" ]; then echo "::add-mask::$MAILERLITE_GROUP_ID_BUNDLE"; fi
+      - name: Poll buyers
+        env:
+          STRIPE_RK: ${{ secrets.STRIPE_RK }}
+          MAILERLITE_TOKEN: ${{ secrets.MAILERLITE_TOKEN }}
+          MAILERLITE_GROUP_ID_PLANNER: ${{ vars.MAILERLITE_GROUP_ID_PLANNER }}
+          MAILERLITE_GROUP_ID_BUNDLE: ${{ vars.MAILERLITE_GROUP_ID_BUNDLE }}
+          POLLER_LIVE: ${{ vars.POLLER_LIVE }}
+          EXCLUDE_QA: ${{ inputs.exclude_qa }}
+        run: python3 scripts/buyer_delivery_poller.py
