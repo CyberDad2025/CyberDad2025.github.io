@@ -7,7 +7,7 @@ shop). Prices must match the source product pages or _data files. New copy in
 these sections has no em or en dashes and no banned words. No Stripe or Drive
 links are added on the homepage.
 
-Run: python3 tests/check_home_sections.py
+Run: python3 tests/check_home_sections.py [--site DIR]
 """
 from __future__ import annotations
 
@@ -21,6 +21,27 @@ HOME = ROOT / "index.html"
 SITE = ROOT / "_site" / "index.html"
 SAMPLE = ROOT / "screen-free" / "assets" / "CyberDadKit-Screen-Free-Kids-Activity-Bundle-FREE-SAMPLE-US-Letter.pdf"
 SAMPLE_HREF = "/screen-free/assets/CyberDadKit-Screen-Free-Kids-Activity-Bundle-FREE-SAMPLE-US-Letter.pdf"
+
+# Visible homepage footer social links, copied from _includes/site-footer.html (#1113).
+# These must appear inside <footer class="cd-footer">, not only in Organization sameAs.
+HOME_FOOTER_SOCIAL = [
+    ("https://www.pinterest.com/cyberdadkit", "Pinterest", "CyberDadKit on Pinterest (opens in a new tab)"),
+    ("https://www.tiktok.com/@thecyberdadkit", "TikTok", "CyberDadKit on TikTok (opens in a new tab)"),
+    ("https://www.youtube.com/@CyberDadKit", "YouTube", "CyberDadKit on YouTube (opens in a new tab)"),
+]
+
+def home_footer(page: str) -> str:
+    m = re.search(r'<footer class="cd-footer"[^>]*>(.*?)</footer>', page, re.S)
+    return m.group(1) if m else ""
+
+def check_home_footer_social(page: str, label: str) -> None:
+    foot = home_footer(page)
+    check(bool(foot), f"{label} has the homepage cd-footer")
+    check('class="cd-site-footer-social"' in foot and 'aria-label="CyberDadKit on social media"' in foot,
+          f"{label} footer uses the site-footer social nav")
+    for href, text, aria in HOME_FOOTER_SOCIAL:
+        anchor = f'<a href="{href}" target="_blank" rel="noopener" aria-label="{aria}">{text}</a>'
+        check(anchor in foot, f"{label} footer has the visible {text} link")
 
 EVERGREEN = [
     {
@@ -262,9 +283,16 @@ def main() -> int:
     check(bool(desc) and "—" not in desc.group(1) and "–" not in desc.group(1) and "&mdash;" not in desc.group(1) and "&ndash;" not in desc.group(1),
           "home footer line has no em or en dash")
     check('href="/sites/"' in src, "homepage footer still links to /sites/")
+    site_footer = (ROOT / "_includes" / "site-footer.html").read_text(encoding="utf-8")
+    for href, text, aria in HOME_FOOTER_SOCIAL:
+        anchor = f'<a href="{href}" target="_blank" rel="noopener" aria-label="{aria}">{text}</a>'
+        check(anchor in site_footer, f"site-footer still has the {text} link")
+    check_home_footer_social(src, "homepage source")
 
-    if SITE.is_file():
-        built = SITE.read_text(encoding="utf-8")
+
+    built_index = Path(sys.argv[sys.argv.index("--site") + 1]) / "index.html" if "--site" in sys.argv else SITE
+    if built_index.is_file():
+        built = built_index.read_text(encoding="utf-8")
         b_ev = built.find('id="year-round"')
         b_hol = built.find('id="holiday-picks"')
         check(b_ev != -1 and b_hol != -1 and b_ev < b_hol, "built homepage has Evergreen before Holiday")
@@ -277,8 +305,9 @@ def main() -> int:
         check('href="/screen-free/"' in built and "14.99" in built, "built homepage still prices Screen-Free at $14.99 and links to /screen-free/")
         for href in [c["href"] for c in EVERGREEN + HOLIDAY] + ["/holiday/", SAMPLE_HREF]:
             check(built_target(href) is not None, f"built target exists for {href}")
+        check_home_footer_social(built, "built /")
     else:
-        print("note  _site/index.html not present; skipped built homepage checks")
+        print("note  built homepage not present; skipped built homepage checks")
 
     print()
     if failed:

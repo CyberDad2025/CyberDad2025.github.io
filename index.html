@@ -428,6 +428,12 @@ body {
 }
 
 .footer-copy { font-size: 0.8rem; color: #334155; }
+.cd-footer .cd-site-footer-social a {
+  font-size: 0.8rem;
+  color: #64748b;
+  text-decoration: none;
+}
+.cd-footer .cd-site-footer-social a:hover { color: #4dd9bf; }
 .footer-legal { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; }
 .footer-legal a { font-size: 0.8rem; color: #334155; text-decoration: none; }
 .footer-legal a:hover { color: #4dd9bf; }
@@ -499,7 +505,7 @@ body {
   .footer-bottom { flex-direction: column; align-items: flex-start; }
 }
 /* P59: tap targets of 44px minimum for the homepage's inline and footer links */
-.footer-links a, .footer-email, .hero-small a, .trust-item a { display: inline-flex; align-items: center; min-height: 44px; }
+.footer-links a, .footer-email, .hero-small a, .trust-item a, .cd-footer .cd-site-footer-social a { display: inline-flex; align-items: center; min-height: 44px; }
 .holiday-callout { background: var(--teal-light); border-bottom: 1px solid rgba(10,158,132,0.2); }
 .holiday-callout a { display: flex; align-items: center; justify-content: center; min-height: 44px; max-width: 1160px; margin: 0 auto; padding: 0.65rem 1.5rem; color: var(--ink); font-family: var(--font-body); font-weight: 600; font-size: 0.95rem; line-height: 1.4; text-align: center; text-decoration: none; }
 .holiday-callout a:hover { color: var(--teal-mid); }
@@ -837,5 +843,10 @@ body {
   </div>
   <div class="footer-bottom">
     <div class="footer-copy">© 2026 CyberDad Kit LLC. All rights reserved.</div>
+    <nav class="cd-site-footer-social" aria-label="CyberDadKit on social media" style="display:flex; flex-wrap:wrap; justify-content:center; gap:0.4rem 1rem; margin-top:0.5rem;">
+      <a href="https://www.pinterest.com/cyberdadkit" target="_blank" rel="noopener" aria-label="CyberDadKit on Pinterest (opens in a new tab)">Pinterest</a>
+      <a href="https://www.tiktok.com/@thecyberdadkit" target="_blank" rel="noopener" aria-label="CyberDadKit on TikTok (opens in a new tab)">TikTok</a>
+      <a href="https://www.youtube.com/@CyberDadKit" target="_blank" rel="noopener" aria-label="CyberDadKit on YouTube (opens in a new tab)">YouTube</a>
+    </nav>
   </div>
 </footer>
