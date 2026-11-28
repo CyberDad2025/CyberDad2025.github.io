@@ -160,8 +160,11 @@ def main() -> int:
     # from site.static_files. The gem stays installed and does not overwrite it.
     cfg = (ROOT / "_config.yml").read_text(encoding="utf-8")
     sitemap_src = (ROOT / "sitemap.xml").read_text(encoding="utf-8")
-    check("{% for file in site.static_files %}" in sitemap_src and ".html" in sitemap_src and ".pdf" in sitemap_src,
-          "Liquid sitemap lists static HTML and PDF, including /journal/2027/")
+    check("{% for file in site.static_files %}" in sitemap_src and ".html" in sitemap_src,
+          "Liquid sitemap still lists static HTML, including /journal/2027/")
+    check('ext == ".pdf"' not in sitemap_src and 'or ext == ".pdf"' not in sitemap_src,
+          "Liquid sitemap no longer includes PDFs")
+    check('file_path contains "/refund/"' in sitemap_src, "Liquid sitemap skips refund paths")
     check(not re.search(r'path:\s*"?journal', cfg), "_config.yml does not exclude /journal/ from the sitemap")
     check("Sitemap: https://getcyberdadkit.com/sitemap.xml" in (ROOT / "robots.txt").read_text(encoding="utf-8"), "robots.txt points to the sitemap")
     built_sitemap = next((p for p in (ROOT / "_site" / "sitemap.xml", Path("/tmp/cdk-copy-site/sitemap.xml")) if p.is_file()), None)
@@ -169,10 +172,10 @@ def main() -> int:
         built_text = built_sitemap.read_text(encoding="utf-8")
         for loc in (
             "https://getcyberdadkit.com/journal/2027/",
-            "https://getcyberdadkit.com/journal/2027/refund/",
             "https://getcyberdadkit.com/journal/2027/sample/",
         ):
             check(loc in built_text or loc.rstrip("/") in built_text, f"built sitemap lists {loc}")
+        check("https://getcyberdadkit.com/journal/2027/refund/" not in built_text, "built sitemap omits the journal refund page")
 
     # Copy rules.
     public = "\n".join(html.values())

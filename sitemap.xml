@@ -1,16 +1,15 @@
 ---
 layout: null
 # Liquid template, not a static URL list. Jekyll renders site.posts,
-# site.pages, and static HTML/PDF on each build, so new posts and pages
-# still appear. Skips /page2/ through /page99/, sitemap: false, and noindex.
+# site.pages, and static HTML on each build, so new posts and pages
+# still appear. Lists only real HTML pages: skips CSS, PDFs, refund
+# pages (/refund/, /refund-policy/), utility/thank-you pages (/thanks/,
+# /thank-you/), /page2/ through /page99/, sitemap: false, and noindex.
 # The #993 /privacy/ redirect stays out (sitemap: false). Static HTML with
-# no front matter is listed from site.static_files, including trivia,
-# host-planner, kids-table, table-set (/holiday/table-set/ and
-# /holiday/table-set/refund/), host-kit (/holiday/host-kit/ and
-# /holiday/host-kit/refund/), and /journal/2027/ plus their refund pages.
-# /holiday/gather-and-play/ and /holiday/travel-adventure/ are Jekyll pages
-# (front matter, sitemap: true, no noindex), so they are listed from
-# site.pages, not site.static_files.
+# no front matter is listed from site.static_files when it is not a refund
+# or thank-you path. /holiday/gather-and-play/ and /holiday/travel-adventure/
+# are Jekyll pages (front matter, sitemap: true, no noindex), so they are
+# listed from site.pages, not site.static_files.
 # jekyll-sitemap 1.4 does not also write sitemap.xml when this page exists.
 sitemap: false
 ---
@@ -36,6 +35,16 @@ sitemap: false
     {% if page.sitemap == false or page.noindex or page_url == "/404.html" or page_url == "/sitemap.xml" or page_url == "/shield-kit/" or page_url == "/shield-kit/index.html" %}
       {% assign skip_page = "yes" %}
     {% endif %}
+    {% if page_url == "/refund-policy/" or page_url == "/refund-policy/index.html" %}
+      {% assign skip_page = "yes" %}
+    {% endif %}
+    {% if page_url contains "/refund/" or page_url contains "/thanks/" or page_url contains "/thank-you/" %}
+      {% assign skip_page = "yes" %}
+    {% endif %}
+    {% assign page_ext = page_url | split: "." | last | downcase %}
+    {% if page_ext == "css" or page_ext == "js" or page_ext == "pdf" or page_ext == "xml" or page_ext == "json" or page_ext == "txt" or page_ext == "map" %}
+      {% assign skip_page = "yes" %}
+    {% endif %}
     {% for n in (2..99) %}
       {% assign page_n = n | prepend:'/page' | append:'/' %}
       {% assign page_n_index = page_n | append:'index.html' %}
@@ -56,12 +65,22 @@ sitemap: false
 
   {% for file in site.static_files %}
     {% assign ext = file.extname %}
-    {% if ext == ".html" or ext == ".htm" or ext == ".xhtml" or ext == ".pdf" %}
+    {% assign file_path = file.path | replace:'/index.html','/' %}
+    {% if ext == ".html" or ext == ".htm" or ext == ".xhtml" %}
       {% unless file.name == "404.html" or file.sitemap == false %}
+        {% assign skip_file = "" %}
+        {% if file_path contains "/refund/" or file_path contains "/thanks/" or file_path contains "/thank-you/" %}
+          {% assign skip_file = "yes" %}
+        {% endif %}
+        {% if file_path == "/refund-policy/" or file_path == "/refund-policy/index.html" %}
+          {% assign skip_file = "yes" %}
+        {% endif %}
+        {% unless skip_file == "yes" %}
       <url>
-        <loc>{{ file.path | replace:'/index.html','/' | absolute_url | xml_escape }}</loc>
+        <loc>{{ file_path | absolute_url | xml_escape }}</loc>
         <lastmod>{{ file.modified_time | date_to_xmlschema }}</lastmod>
       </url>
+        {% endunless %}
       {% endunless %}
     {% endif %}
   {% endfor %}

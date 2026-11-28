@@ -1181,10 +1181,10 @@ def main() -> int:
         sitemap = (site_dir / "sitemap.xml").read_text(encoding="utf-8")
         for loc in (
             "https://getcyberdadkit.com/holiday/",
-            "https://getcyberdadkit.com/holiday/refund/",
             "https://getcyberdadkit.com/holiday/travel-adventure/",
         ):
             check(f"<loc>{loc}</loc>" in sitemap, f"sitemap includes {loc}")
+        check("https://getcyberdadkit.com/holiday/refund/" not in sitemap, "sitemap omits the holiday refund page")
         check("https://getcyberdadkit.com/holiday/sample/" not in sitemap, "sitemap omits the noindex sample redirect")
         check("https://getcyberdadkit.com/holiday/trivia/sample/" not in sitemap, "sitemap omits the noindex trivia sample redirect")
         table_set_refund_loc = "https://getcyberdadkit.com/holiday/table-set/refund/"

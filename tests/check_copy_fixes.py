@@ -589,22 +589,35 @@ def check_built_site(check) -> None:
 
     expected = expected_holiday_urls()
     missing = [url for url in expected if not any(loc.rstrip("/") == url.rstrip("/") for loc in locs)]
-    check(not missing, "sitemap still has every existing /holiday/ URL" + ("" if not missing else f" missing {missing}"))
+    check(not missing, "sitemap still has every existing real /holiday/ HTML page" + ("" if not missing else f" missing {missing}"))
     required_new = [
-        # One-page shop: /holiday/host-planner/ and /holiday/kids-table/ are now noindex redirects to /holiday/#card,
-        # so they leave the sitemap. Their refund pages stay listed.
+        # One-page shop: /holiday/host-planner/ and /holiday/kids-table/ are noindex redirects to /holiday/#card.
+        # Refund pages, PDFs and CSS are left out of the sitemap.
         "https://getcyberdadkit.com/holiday/",
-        "https://getcyberdadkit.com/holiday/host-planner/refund/",
-        "https://getcyberdadkit.com/holiday/kids-table/refund/",
         "https://getcyberdadkit.com/journal/2027/",
-        "https://getcyberdadkit.com/journal/2027/refund/",
         "https://getcyberdadkit.com/journal/2027/sample/",
-        "https://getcyberdadkit.com/refund-policy/",
         "https://getcyberdadkit.com/faq/",
         "https://getcyberdadkit.com/support/",
+        "https://getcyberdadkit.com/guides/biweekly-paycheck-budget-template/",
+        "https://getcyberdadkit.com/guides/paycheck-to-paycheck-budget/",
     ]
     missing_new = [url for url in required_new if not any(loc.rstrip("/") == url.rstrip("/") for loc in locs)]
-    check(not missing_new, "sitemap lists /holiday/, the host planner and kids table refund pages, and the journal pages" + ("" if not missing_new else f" missing {missing_new}"))
+    check(not missing_new, "sitemap lists /holiday/, journal storefront pages, FAQ, support and the new keyword guides" + ("" if not missing_new else f" missing {missing_new}"))
+    dropped = [
+        "https://getcyberdadkit.com/assets/css/style.css",
+        "https://getcyberdadkit.com/refund-policy/",
+        "https://getcyberdadkit.com/journal/2027/refund/",
+        "https://getcyberdadkit.com/holiday/host-planner/refund/",
+        "https://getcyberdadkit.com/holiday/kids-table/refund/",
+    ]
+    present_dropped = [url for url in dropped if any(loc.rstrip("/") == url.rstrip("/") for loc in locs)]
+    check(not present_dropped, "sitemap omits CSS, /refund-policy/ and refund pages" + ("" if not present_dropped else f" still listed {present_dropped}"))
+    pdf_locs = [loc for loc in locs if loc.lower().endswith(".pdf")]
+    css_locs = [loc for loc in locs if loc.lower().endswith(".css")]
+    refund_locs = [loc for loc in locs if "/refund" in loc.lower()]
+    check(not pdf_locs, "sitemap has no PDF URLs" + ("" if not pdf_locs else f" {pdf_locs}"))
+    check(not css_locs, "sitemap has no CSS URLs" + ("" if not css_locs else f" {css_locs}"))
+    check(not refund_locs, "sitemap has no refund URLs" + ("" if not refund_locs else f" {refund_locs}"))
     check(not any(("/holiday/" + "delivery") in loc for loc in locs), "sitemap has no removed delivery URL")
     check(not any("/privacy/" in loc or loc.rstrip("/").endswith("/privacy") for loc in locs), "sitemap omits the privacy redirect")
     check(not any("/shield-kit" in loc for loc in locs), "sitemap omits /shield-kit/")
@@ -622,10 +635,10 @@ def check_built_site(check) -> None:
 
 
 def expected_holiday_urls() -> list[str]:
-    """Holiday URLs the previous jekyll-sitemap output included.
+    """Real holiday HTML pages that should stay in the sitemap.
 
-    HTML pages under holiday/ with sitemap: false (the delivery page) stay out.
-    PDF and extensionless-front-matter-free html/pdf static files stay in.
+    HTML pages under holiday/ with sitemap: false stay out. PDFs and refund
+    pages are left out. Static HTML product pages without front matter stay in.
     """
     base = "https://getcyberdadkit.com"
     urls = []
@@ -646,9 +659,14 @@ def expected_holiday_urls() -> list[str]:
                 url_path = "/" + str(path.parent.relative_to(ROOT)).replace("\\", "/") + "/"
                 if url_path == "/./":
                     url_path = "/"
+                if "/refund/" in url_path:
+                    continue
                 urls.append(base + url_path.replace("/holiday/holiday/", "/holiday/"))
             continue
-        if path.suffix.lower() in {".pdf", ".html", ".htm", ".xhtml"}:
+        if path.suffix.lower() in {".html", ".htm", ".xhtml"}:
+            rel_url = "/" + rel
+            if "/refund/" in rel_url or rel_url.endswith("/refund") or rel_url.endswith("/refund/index.html"):
+                continue
             urls.append(base + "/" + rel)
     cleaned = []
     for url in urls:
