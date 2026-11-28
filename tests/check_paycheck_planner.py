@@ -306,7 +306,7 @@ for ev in ("view_item", "sign_up", "generate_lead"):
     check(f"'{ev}'" in js, f"planner JS sends {ev}")
 # Marketing pass 1125: the click-time attribution reads ONLY the existing cdk_qa flag from localStorage to prefix qa_ (no writes).
 check("'purchase'" not in js and "session_id" not in js and "localStorage.setItem" not in js and "localStorage.removeItem" not in js, "planner JS has no purchase event (hosted Stripe confirmation never returns to the site)")
-check(not (ROOT / "thanks").exists() and not (DIR / "thank-you").exists(), "no thank-you or delivery pages exist")
+check((ROOT / "thanks" / "index.html").is_file() and (ROOT / "thanks" / "thanks.js").is_file() and not (DIR / "thank-you").exists(), "post-purchase page is /thanks/; /paycheck-planner/thank-you/ does not exist")
 check("sessionStorage" not in js and "document.cookie" not in js and 'a[data-pp-ref][href^="https://buy.stripe.com/"]' in js,
       "planner JS touches only Stripe Buy links (a[data-pp-ref]) at click time, no cookies or sessionStorage; internal links are never rewritten (tests/check_planner_marketing.py pins the behavior)")
 check(not re.search(r"fetch\(|XMLHttpRequest|sendBeacon|document\.cookie|createElement\(.script", js), "planner JS makes no network calls of its own and sets no cookies")
