@@ -40,7 +40,7 @@ REFUND_BUNDLE = ('Paycheck Planner Plus Bundle is a digital product. You may req
 REFUND_TEXT = REFUND_PLANNER + " " + REFUND_BUNDLE
 HEADLINE = "Know which bills your next paycheck covers."
 LAUNCH_PRICE = "$14.99 launch price through December 31, 2026, then $19.99"
-EXCEL_FAQ = "No. Use the Google Sheets copy link (free Google account). The .xlsx should open in Excel 2016 or later. Both are included."
+EXCEL_FAQ = "No. It works in Google Sheets with a free Google account, and in Excel. Both versions are included."
 HOW_GET = ("Right after you pay, Stripe's hosted confirmation screen shows real links to your Google Sheets copy and the Excel (.xlsx) file. "
            "Plus Bundle purchases also include The January Money Reset PDF. Save those files now. If you need the links again, email ruel@getcyberdadkit.com with the email address you used at checkout.")
 STRIPE_PLANNER = "https://buy.stripe.com/bJe28qaCyfyMeP33jVds40j"
