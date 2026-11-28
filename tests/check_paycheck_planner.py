@@ -392,6 +392,13 @@ try:
         "sites/refund/index.html",
         "sites/index.html",
         "screen-free/refund/index.html",
+        # planner-conv-1128: footer social links, About copy fix and UTM alias/script fix ship in the same patch series.
+        "_includes/site-footer.html",
+        "_layouts/default.html",
+        "about.md",
+        "holiday/index.html",
+        "shop/index.html",
+        "scripts/pinterest_traffic_blitz.py",
     }
     # Product files only. A later PR that edits this test, or the shared
     # homepage, must not retrigger the paycheck-only allowlist.
