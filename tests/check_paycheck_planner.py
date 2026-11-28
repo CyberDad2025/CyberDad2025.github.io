@@ -39,7 +39,7 @@ REFUND_PLANNER = ('Paycheck Planner is a digital product. You may request a full
 REFUND_BUNDLE = ('Paycheck Planner Plus Bundle is a digital product. You may request a full refund for any reason within 7 days of your purchase date. Email ruel@getcyberdadkit.com with the email address used for purchase and your order reference. Never send card details. Refunds are returned to the original payment method. No physical return is required. This policy applies only to Paycheck Planner Plus Bundle and does not limit your statutory rights.')
 REFUND_TEXT = REFUND_PLANNER + " " + REFUND_BUNDLE
 HEADLINE = "Know which bills your next paycheck covers."
-LAUNCH_PRICE = "$14.99 launch price through December 31, 2026, then $19.99"
+PLANNER_PRICE_NOTE = "$19.99 one-time"
 EXCEL_FAQ = "No. It works in Google Sheets with a free Google account, and in Excel. Both versions are included."
 HOW_GET = ("Right after you pay, Stripe's hosted confirmation screen shows real links to your Google Sheets copy and the Excel (.xlsx) file. "
            "Plus Bundle purchases also include The January Money Reset PDF. Save those files now. If you need the links again, email ruel@getcyberdadkit.com with the email address you used at checkout.")
@@ -55,7 +55,6 @@ EXPECTED_KEYS = [
     "price_planner",
     "price_bundle",
     "price_currency",
-    "price_valid_until",
 ]
 BANNED = {
     "em or en dash": r"[\u2014\u2013]",
@@ -126,9 +125,9 @@ for k in ("stripe_url_planner", "stripe_url_bundle"):
 check(values.get("stripe_url_planner") != values.get("stripe_url_bundle"), "planner and bundle Stripe values differ")
 check(values.get("stripe_url_planner") == STRIPE_PLANNER, "stripe_url_planner matches the CoS Payment Link")
 check(values.get("stripe_url_bundle") == STRIPE_BUNDLE, "stripe_url_bundle matches the CoS Payment Link")
-check(values.get("price_planner") == "14.99", "planner offer price is 14.99")
+check(values.get("price_planner") == "19.99", "planner offer price is 19.99")
 check(values.get("price_bundle") == "39.00" and values.get("price_currency") == "USD", "bundle offer price is 39.00 USD")
-check(values.get("price_valid_until") == "2026-12-31", "planner priceValidUntil in yml is 2026-12-31")
+check("price_valid_until" not in values and "priceValidUntil" not in "".join(p.read_text(encoding="utf-8") for p in (ROOT / "index.html", DIR / "index.html", DIR / "bundle" / "index.html")), "no expiring offer: no price_valid_until in yml and no priceValidUntil in the home, sales or bundle JSON-LD")
 check("receipt email" not in data_text.lower() and "receipt" not in data_text.lower(), "yml comments do not say buyers get links in a receipt email")
 if LAUNCH:
     check(not placeholders, f"LAUNCH: no placeholder left ({sorted(placeholders)})")
@@ -204,7 +203,7 @@ def prices(t: str) -> set[str]:
     return set(re.findall(r"\$\d[\d,]*(?:\.\d{2})?", visible_text(t)))
 
 sales_vis = visible_text(html["sales"])
-check(prices(html["sales"]) == {"$14.99", "$19.99", "$39"}, f"[sales] published prices are $14.99, $19.99 and $39: {sorted(prices(html['sales']))}")
+check(prices(html["sales"]) == {"$19.99", "$39"}, f"[sales] published prices are $19.99 and $39: {sorted(prices(html['sales']))}")
 check("$79" not in sales_vis, "[sales] published visible text has no $79 (kit section is a hidden draft)")
 kit_m = re.search(r'(?s)<section class="pp-section" id="money-reset-kit".*?</section>', html["sales"])
 check(bool(kit_m), "[sales] Money Reset Kit section is present")
@@ -225,11 +224,12 @@ if kit_m:
     check("US and Canada customers only." in visible_text(kit_html), "[sales] kit section has US and Canada customers only")
     check(not re.search(r"[—–]", kit_html) and "guarantee" not in kit_html.lower(), "[sales] kit section has no em or en dashes and no guarantee")
 check(prices(html["bundle"]) == {"$39"}, f"[bundle] only price is $39: {sorted(prices(html['bundle']))}")
-check(prices(html["sample"]) == {"$14.99", "$19.99"}, f"[sample] prices are the $14.99 intro and $19.99 regular: {sorted(prices(html['sample']))}")
+check(prices(html["sample"]) == {"$19.99"}, f"[sample] the only price is $19.99: {sorted(prices(html['sample']))}")
 check(prices(html["refund"]) == set(), "[refund] shows no prices")
-check(LAUNCH_PRICE + ". Prices in USD. Google Sheets and Excel. Instant download. US and Canada customers only. Nothing is shipped." in sales_vis, "[sales] hero states $14.99 launch price through December 31, 2026, then $19.99")
-check(LAUNCH_PRICE in visible_text(html["sales"]) and html["sales"].count(LAUNCH_PRICE) >= 2, "[sales] launch-price line is in the hero and in What's inside")
-check("Get the Paycheck Planner, $14.99" in html["sales"] and "Get the Plus Bundle, $39" in html["sales"], "[sales] both Buy labels carry their price")
+check(PLANNER_PRICE_NOTE + ". Prices in USD. Google Sheets and Excel. Instant download. US and Canada customers only. Nothing is shipped." in sales_vis, "[sales] hero states $19.99 one-time")
+check("<h3>Paycheck Planner, $19.99</h3>" in html["sales"], "[sales] What's inside heading states the current price")
+check(not re.search(r"launch price|Launch price|December 31, 2026|going up|pp-deadline", html["sales"] + html["sample"]), "[sales, sample] no launch-price, deadline or price-rise line")
+check("Get the Paycheck Planner, $19.99" in html["sales"] and "Get the Plus Bundle, $39" in html["sales"], "[sales] both Buy labels carry their price")
 check("not financial, tax or legal advice" in sales_vis.lower() and "planning tool" in sales_vis, "[sales] says planning tool, not financial advice")
 check(HEADLINE in html["sales"] and html["sales"].count("Know exactly") == 0 and "whether you can afford the next thing on your list" in html["sales"], "[sales] headline is the relief line with no 'exactly'")
 check("Living money" in sales_vis and "spending money" not in sales_vis.lower(), "[sales] uses Living money, not spending money")
@@ -248,7 +248,7 @@ check(HOW_GET in visible_text(html["bundle"]), "[bundle] uses the How do I get i
 check("For personal use only. Please do not resell, rehost or share the file." in sales_vis, "[sales] use-terms line is the Proofreader wording")
 check('<p id="sales-refund-planner">' in html["sales"] and '<p id="sales-refund-bundle">' in html["sales"], "[sales] planner and bundle refund paragraphs are separate p tags")
 check('id="us-eligibility"' not in html["sales"] and US_ONLY in html["sales"], "[sales] drops the repeated eligibility hero line; banner, FAQ and footnote keep it")
-check("The launch price is $14.99 through December 31, 2026, then $19.99. One-time payment. Prices in USD. US and Canada customers only." in visible_text(html["sample"]), "[sample] launch-price line is the Proofreader wording")
+check("The price is $19.99. One-time payment. Prices in USD. US and Canada customers only." in visible_text(html["sample"]), "[sample] price line states the current price")
 check("Add debt payoff, savings goals, sinking funds and a 2027 year view." in visible_text(html["bundle"]), "[bundle] lede adds debt, savings, sinking funds and a 2027 year view")
 check("Includes everything in the Paycheck Planner" in visible_text(html["bundle"]), "[bundle] includes-everything heading is the Proofreader wording")
 check("Plus everything in the Paycheck Planner" not in html["bundle"], "[bundle] no longer says Plus everything")
@@ -395,6 +395,12 @@ try:
     untracked = subprocess.run(["git", "ls-files", "--others", "--exclude-standard"], cwd=ROOT, capture_output=True, text=True, check=True).stdout.split()
     pay_names = {
         "index.html",
+        # jan1-price-1128: the /thanks/ GA purchase value follows the planner price.
+        "thanks/thanks.js",
+        "tests/check_thanks_page.py",
+        "faq/index.html",
+        "start/index.html",
+        "_includes/home-planner-hero.html",
         "refund-policy/index.html",
         "_data/paycheck_planner.yml",
         "_includes/paycheck-planner-footer.html",

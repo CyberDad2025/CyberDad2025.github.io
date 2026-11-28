@@ -6,7 +6,7 @@
 (function () {
   'use strict';
   var PRODUCTS = {
-    planner: { item_id: 'paycheck-planner', item_name: 'Paycheck Planner', price: 14.99, item_category: 'digital download' },
+    planner: { item_id: 'paycheck-planner', item_name: 'Paycheck Planner', price: 19.99, item_category: 'digital download' },
     bundle: { item_id: 'paycheck-planner-plus-bundle', item_name: 'Paycheck Planner Plus Bundle', price: 39.00, item_category: 'digital download' }
   };
   var page = document.body.getAttribute('data-pp-page') || '';

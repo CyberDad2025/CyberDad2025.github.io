@@ -30,7 +30,7 @@ planner_url = re.search(r'^stripe_url_planner:\s*"([^"]+)"', yml, re.M).group(1)
 bundle_url = re.search(r'^stripe_url_bundle:\s*"([^"]+)"', yml, re.M).group(1)
 js, css, ga = rd(DIR / "assets/paycheck-planner.js"), rd(DIR / "assets/paycheck-planner.css"), rd(ROOT / "_includes/ga4.html")
 
-PRICE_NOTE = "$14.99 launch price through December 31, 2026, then $19.99."
+PRICE_NOTE = "$19.99 one-time."
 TRUST = ["Built by a Marine Corps veteran with Security+ certification", "Refund policy", "Secure checkout by Stripe"]
 LOST = "Lost your files? Email ruel@getcyberdadkit.com with your receipt and we'll resend them."
 DASH = re.compile(r"[\u2014\u2013]")
@@ -45,7 +45,7 @@ for name, h, btn in (("sales", sales, "pp-buy-planner"), ("bundle", bundle, "pp-
     check("sample/" not in hero[:b] and "Free sample" not in hero[:b], f"[{name}] no free sample link in the hero at or above the Buy button")
     check("pp-trust" not in hero[:b], f"[{name}] trust row sits after the Buy button")
 check(pos(sales, 'id="checkout"') < pos(sales, 'class="pp-price-note"') < pos(sales, 'id="pp-trust"') < pos(sales, 'id="pp-sample-line"'),
-      "[sales] order: Buy, launch price note, trust row, then the free sample link")
+      "[sales] order: Buy, price note, trust row, then the free sample link")
 check(pos(bundle, 'id="checkout"') < pos(bundle, 'id="pp-trust"') < pos(bundle, 'id="pp-sample-line"'), "[bundle] order: Buy, trust row, then the free sample link")
 for n, h in (("sales", sales), ("bundle", bundle)):
     check('href="/paycheck-planner/sample/"' in h[h.index('id="pp-sample-line"'):], f"[{n}] a free sample link sits in the page below the Buy area (the header nav item is untouched here; the SEO PR owns nav)")
@@ -60,7 +60,7 @@ for n, h in (("sales", sales), ("bundle", bundle), ("sample", sample)):
 check(bool(re.search(r"data-pp-ref=\"planner\"", sales)) and bool(re.search(r"data-pp-ref=\"bundle\"", bundle)) and bool(re.search(r"data-pp-ref=\"planner\"", sample)), "planner Buy buttons on sales and sample, bundle Buy on bundle, all carry data-pp-ref")
 
 # ---- price note, trust row, badge
-check(vis(sales).count(PRICE_NOTE) == 1 and "pp-intro-note" not in sales and "Intro price" not in vis(sales), "[sales] one launch price note, no separate intro line")
+check(vis(sales).count(PRICE_NOTE) == 1 and "pp-intro-note" not in sales and "Intro price" not in vis(sales), "[sales] one price note, no separate intro line")
 check("Intro price" not in vis(bundle) and "Intro price" not in vis(sample), "no Intro price line on bundle or sample")
 for n, h in (("sales", sales), ("bundle", bundle)):
     m = re.search(r'(?s)<ul class="pp-trust" id="pp-trust"[^>]*>(.*?)</ul>', h)
@@ -169,9 +169,9 @@ check("function sourcePage()" in js and all(f"return '{c}';" in js for c in ("ho
       "(A) client_reference_id is <pp|qa>_<home|sales|bundle|sample|other>_[ax_]<24 hex> (max 37 chars of [a-z0-9_], inside Stripe's 200-char limit)")
 check(js.count("e.preventDefault()") == 2 and js.count("if (ref.indexOf('qa_') === 0) e.preventDefault();") == 1 and "qaNotice(a, ref);" in js and "role', 'status'" in js,
       "(B) preventDefault appears only behind the qa_ check (capture and bubble), and QA shows a role=status notice")
-PRICE_LINE_D = "$14.99 launch price through December 31, 2026, then $19.99. Prices in USD. Google Sheets and Excel. Instant download. US and Canada customers only. Nothing is shipped."
+PRICE_LINE_D = "$19.99 one-time. Prices in USD. Google Sheets and Excel. Instant download. US and Canada customers only. Nothing is shipped."
 CHECKOUT_LINE = "Checkout asks for your email and card details."
-check(('<p class="pp-price-note">' + PRICE_LINE_D + '</p>') in sales and vis(sales).count(PRICE_LINE_D) == 1, "(D) [sales] the $14.99 price line is exactly Growth's final D wording, nothing appended")
+check(('<p class="pp-price-note">' + PRICE_LINE_D + '</p>') in sales and vis(sales).count(PRICE_LINE_D) == 1, "(D) [sales] the $19.99 price line is exactly the current wording, nothing appended")
 check(('<p class="pp-small pp-checkout-line" id="pp-checkout-line">' + CHECKOUT_LINE + '</p>') in sales and vis(sales).count(CHECKOUT_LINE) == 1, "(C) [sales] one checkout note under the Buy button")
 check(pos(sales, 'id="pp-buy-planner"') < pos(sales, 'id="pp-checkout-line"') < pos(sales, 'class="pp-price-note"') < pos(sales, 'id="pp-trust"'), "(C) [sales] checkout note sits right under the Buy, above the price line and trust row")
 check("Nothing is shipped" not in CHECKOUT_LINE and not re.search(r"US and Canada|Instant download|\$|\d", CHECKOUT_LINE), "(C) the under-Buy line does not contain 'Nothing is shipped' and repeats none of D's facts (no US and Canada, no Instant download, no price)")

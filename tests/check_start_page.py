@@ -23,7 +23,7 @@ HEADER = ROOT / "_includes" / "home-header.html"
 PRIVACY = ROOT / "cyberdadkit-privacy-policy.html"
 BUYERS_TAG = "{% include what-buyers-say.html %}"
 DEMO_SRC = 'data-src="/paycheck-planner/assets/page-paycheck-planner-demo.mp4"'
-PRICE_LINE = "$14.99 through Dec 31, 2026, then $19.99"
+PRICE_LINE = "$19.99"
 REFUND_SENTENCE = "You may request a full refund for any reason within 7 days of your purchase date."
 HEADLINE = "Paid every two weeks? See which bills each check covers."
 SUPPORTING = "Most years, two months bring a third paycheck. Start here to see which bills each check covers, including those months."
