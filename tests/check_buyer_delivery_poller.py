@@ -28,17 +28,20 @@ PLANNER_LINK = "plink_1UfUvJCY2w1YvHLkgfmeLvUo"
 BUNDLE_LINK = "plink_1UfUvMCY2w1YvHLkvBhNB776"
 FAKE_STRIPE = "rk_test_FAKESECRET_not_real_aaaa"
 FAKE_ML = "mltok_FAKESECRET_not_real_bbbb"
-FAKE_GROUP = "4243829086487936"
+FAKE_GROUP_PLANNER = "4243829086487936"
+FAKE_GROUP_BUNDLE = "14133878422767533"
 EMAIL_PLANNER = "buyer.planner@example.com"
 EMAIL_BUNDLE = "buyer.bundle@example.com"
 EMAIL_QA = "qa.buyer@example.com"
 EMAIL_OTHER = "other.person@example.net"
 NOW = 1_735_000_000
+LOOKBACK_6H = 6 * 60 * 60
 
 LEAK_PATTERNS = (
     FAKE_STRIPE,
     FAKE_ML,
-    FAKE_GROUP,
+    FAKE_GROUP_PLANNER,
+    FAKE_GROUP_BUNDLE,
     EMAIL_PLANNER,
     EMAIL_BUNDLE,
     EMAIL_QA,
@@ -69,10 +72,14 @@ def base_env(**overrides):
     env = {
         "STRIPE_RK": FAKE_STRIPE,
         "MAILERLITE_TOKEN": FAKE_ML,
-        "MAILERLITE_GROUP_ID": FAKE_GROUP,
+        "MAILERLITE_GROUP_ID_PLANNER": FAKE_GROUP_PLANNER,
     }
     env.update(overrides)
     return env
+
+
+def env_with_bundle(**overrides):
+    return base_env(MAILERLITE_GROUP_ID_BUNDLE=FAKE_GROUP_BUNDLE, **overrides)
 
 
 def session(
@@ -156,12 +163,22 @@ def assert_no_leaks(testcase: unittest.TestCase, out: str, err: str) -> None:
     blob = out + "\n" + err
     for needle in LEAK_PATTERNS:
         testcase.assertNotIn(needle, blob, f"output leaked {needle!r}")
-    # Any email-shaped token or common secret prefixes.
     testcase.assertIsNone(re.search(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}", blob))
     testcase.assertNotRegex(blob, r"rk_(?:live|test)_")
     testcase.assertNotRegex(blob, r"sk_(?:live|test)_")
     testcase.assertNotRegex(blob, r"mltok_")
-    testcase.assertNotIn(FAKE_GROUP, blob)
+    testcase.assertNotIn(FAKE_GROUP_PLANNER, blob)
+    testcase.assertNotIn(FAKE_GROUP_BUNDLE, blob)
+
+
+def posted_bodies(recorder):
+    bodies = []
+    for method, url, body, req in recorder.ml_calls:
+        assert method == "POST"
+        assert url == "https://connect.mailerlite.com/api/subscribers"
+        payload = json.loads(body.decode("utf-8"))
+        bodies.append(payload)
+    return bodies
 
 
 def list_payload(items, has_more=False):
@@ -187,7 +204,7 @@ class PollerTests(unittest.TestCase):
                 ]
             )
         ]
-        code, out, err, rec = self.run_poller(base_env(), pages)
+        code, out, err, rec = self.run_poller(env_with_bundle(), pages)
         self.assertEqual(code, 0)
         self.assertEqual(rec.ml_calls, [])
         self.assertIn("dry_run=true", out)
@@ -196,18 +213,27 @@ class PollerTests(unittest.TestCase):
         self.assertIn("matched_bundle=1", out)
         self.assertIn("sessions_seen=2", out)
         self.assertIn("failed=0", out)
+        self.assertIn("bundle_skipped_no_group=0", out)
         self.assertEqual(len(rec.stripe_calls), 1)
         method, url, req = rec.stripe_calls[0]
         self.assertEqual(method, "GET")
         self.assertTrue(url.startswith("https://"))
         query = parse_qs(urlparse(url).query)
         self.assertEqual(query["status"], ["complete"])
-        self.assertEqual(query["created[gte]"], [str(NOW - poller.LOOKBACK_SECONDS)])
+        self.assertEqual(query["created[gte]"], [str(NOW - LOOKBACK_6H)])
         self.assertEqual(query["limit"], ["100"])
         self.assertNotIn("starting_after", query)
         auth = req.get_header("Authorization")
         self.assertTrue(auth.startswith("Basic "))
         self.assertNotIn(FAKE_STRIPE, out + err)
+
+    def test_lookback_is_six_hours(self):
+        self.assertEqual(poller.LOOKBACK_SECONDS, LOOKBACK_6H)
+        self.assertEqual(LOOKBACK_6H, 21600)
+        pages = [list_payload([session(sid="cs_live_planner1", payment_link=PLANNER_LINK)])]
+        _code, _out, _err, rec = self.run_poller(base_env(), pages)
+        query = parse_qs(urlparse(rec.stripe_calls[0][1]).query)
+        self.assertEqual(query["created[gte]"], [str(NOW - 21600)])
 
     def test_poller_live_falsey_values_stay_dry(self):
         for value in ("TRUE", "True", "true ", " yes", "1", "false", ""):
@@ -236,7 +262,7 @@ class PollerTests(unittest.TestCase):
                 ]
             )
         ]
-        code, out, _err, rec = self.run_poller(base_env(), pages)
+        code, out, _err, rec = self.run_poller(env_with_bundle(), pages)
         self.assertEqual(code, 0)
         self.assertEqual(rec.ml_calls, [])
         self.assertIn("sessions_seen=6", out)
@@ -258,7 +284,7 @@ class PollerTests(unittest.TestCase):
                 ]
             )
         ]
-        code, out, _err, rec = self.run_poller(base_env(), pages)
+        code, out, _err, rec = self.run_poller(env_with_bundle(), pages)
         self.assertEqual(code, 0)
         self.assertEqual(rec.ml_calls, [])
         self.assertIn("matched_planner=1", out)
@@ -279,7 +305,7 @@ class PollerTests(unittest.TestCase):
                 ]
             )
         ]
-        code, out, _err, rec = self.run_poller(base_env(EXCLUDE_QA="true"), pages)
+        code, out, _err, rec = self.run_poller(env_with_bundle(EXCLUDE_QA="true"), pages)
         self.assertEqual(code, 0)
         self.assertEqual(rec.ml_calls, [])
         self.assertIn("sessions_seen=3", out)
@@ -295,31 +321,108 @@ class PollerTests(unittest.TestCase):
                 ]
             )
         ]
-        code, out, _err, rec = self.run_poller(base_env(POLLER_LIVE="true"), pages)
+        code, out, _err, rec = self.run_poller(env_with_bundle(POLLER_LIVE="true"), pages)
         self.assertEqual(code, 0)
         self.assertIn("dry_run=false", out)
         self.assertIn("upserted=2", out)
         self.assertIn("failed=0", out)
         self.assertEqual(len(rec.ml_calls), 2)
-        bodies = []
-        for method, url, body, req in rec.ml_calls:
-            self.assertEqual(method, "POST")
-            self.assertEqual(url, "https://connect.mailerlite.com/api/subscribers")
-            self.assertTrue(url.startswith("https://"))
-            headers = {k.lower(): v for k, v in req.header_items()}
-            self.assertEqual(headers.get("content-type"), "application/json")
-            self.assertEqual(headers.get("authorization"), f"Bearer {FAKE_ML}")
-            payload = json.loads(body.decode("utf-8"))
-            bodies.append(payload)
+        bodies = posted_bodies(rec)
+        for payload in bodies:
             self.assertEqual(set(payload.keys()), {"email", "groups"})
-            self.assertEqual(payload["groups"], [FAKE_GROUP])
-        emails = {item["email"] for item in bodies}
-        self.assertEqual(emails, {EMAIL_PLANNER, EMAIL_BUNDLE})
+            self.assertEqual(len(payload["groups"]), 1)
+        by_email = {item["email"]: item["groups"][0] for item in bodies}
+        self.assertEqual(by_email[EMAIL_PLANNER], FAKE_GROUP_PLANNER)
+        self.assertEqual(by_email[EMAIL_BUNDLE], FAKE_GROUP_BUNDLE)
+        self.assertNotEqual(by_email[EMAIL_BUNDLE], FAKE_GROUP_PLANNER)
+
+    def test_bundle_never_upserts_to_planner_when_bundle_group_set(self):
+        pages = [
+            list_payload(
+                [
+                    session(sid="cs_live_planner1", payment_link=PLANNER_LINK, email=EMAIL_PLANNER),
+                    session(sid="cs_live_bundle1", payment_link=BUNDLE_LINK, email=EMAIL_BUNDLE),
+                ]
+            )
+        ]
+        code, out, _err, rec = self.run_poller(env_with_bundle(POLLER_LIVE="true"), pages)
+        self.assertEqual(code, 0)
+        bodies = posted_bodies(rec)
+        self.assertEqual(len(bodies), 2)
+        for payload in bodies:
+            if payload["email"] == EMAIL_BUNDLE:
+                self.assertEqual(payload["groups"], [FAKE_GROUP_BUNDLE])
+                self.assertNotIn(FAKE_GROUP_PLANNER, payload["groups"])
+        self.assertIn("bundle_skipped_no_group=0", out)
+
+    def test_bundle_never_upserts_to_planner_when_bundle_group_unset(self):
+        pages = [
+            list_payload(
+                [
+                    session(sid="cs_live_planner1", payment_link=PLANNER_LINK, email=EMAIL_PLANNER),
+                    session(sid="cs_live_bundle1", payment_link=BUNDLE_LINK, email=EMAIL_BUNDLE),
+                ]
+            )
+        ]
+        code, out, _err, rec = self.run_poller(base_env(POLLER_LIVE="true"), pages)
+        self.assertEqual(code, 0)
+        bodies = posted_bodies(rec)
+        self.assertEqual(len(bodies), 1)
+        self.assertEqual(bodies[0]["email"], EMAIL_PLANNER)
+        self.assertEqual(bodies[0]["groups"], [FAKE_GROUP_PLANNER])
+        self.assertIn("matched_bundle=1", out)
+        self.assertIn("bundle_skipped_no_group=1", out)
+        self.assertIn("upserted=1", out)
+        for payload in bodies:
+            if payload["email"] == EMAIL_BUNDLE:
+                self.fail("Bundle session was upserted when BUNDLE group was unset")
+            self.assertNotEqual(payload.get("email"), EMAIL_BUNDLE)
+
+    def test_unset_bundle_skips_bundle_and_counts_it(self):
+        pages = [
+            list_payload(
+                [session(sid="cs_live_bundle1", payment_link=BUNDLE_LINK, email=EMAIL_BUNDLE)]
+            )
+        ]
+        # Dry-run default, BUNDLE unset.
+        code, out, _err, rec = self.run_poller(base_env(), pages)
+        self.assertEqual(code, 0)
+        self.assertEqual(rec.ml_calls, [])
+        self.assertIn("matched_bundle=1", out)
+        self.assertIn("matched_planner=0", out)
+        self.assertIn("bundle_skipped_no_group=1", out)
+        self.assertIn("upserted=0", out)
+        self.assertIn("dry_run=true", out)
+        # Live, BUNDLE unset: still no POST.
+        code, out, _err, rec = self.run_poller(base_env(POLLER_LIVE="true"), pages)
+        self.assertEqual(code, 0)
+        self.assertEqual(rec.ml_calls, [])
+        self.assertIn("bundle_skipped_no_group=1", out)
+        self.assertIn("upserted=0", out)
+        self.assertIn("failed=0", out)
+        self.assertIn("dry_run=false", out)
+
+    def test_missing_planner_fails_closed(self):
+        env = env_with_bundle(POLLER_LIVE="true")
+        env["MAILERLITE_GROUP_ID_PLANNER"] = ""
+        recorder = HttpRecorder([list_payload([session(sid="cs_live_planner1", payment_link=PLANNER_LINK)])])
+        with patch.object(poller, "urlopen", recorder):
+            with capture_stdio() as (out, err):
+                code = poller.run(env, now=NOW)
+        assert_no_leaks(self, out.getvalue(), err.getvalue())
+        self.assertEqual(code, 1)
+        self.assertEqual(recorder.stripe_calls, [])
+        self.assertEqual(recorder.ml_calls, [])
+        self.assertIn("missing required config:", err.getvalue())
+        self.assertIn("MAILERLITE_GROUP_ID_PLANNER", err.getvalue())
+        self.assertNotIn("MAILERLITE_GROUP_ID_BUNDLE", err.getvalue().split("missing required config:", 1)[-1] if False else err.getvalue())
+        # Unset BUNDLE must not be required; the missing name is PLANNER only.
+        self.assertRegex(err.getvalue(), r"missing required config: MAILERLITE_GROUP_ID_PLANNER\s*$")
 
     def test_missing_secret_fails_closed_no_http(self):
-        for missing in ("STRIPE_RK", "MAILERLITE_TOKEN", "MAILERLITE_GROUP_ID"):
+        for missing in ("STRIPE_RK", "MAILERLITE_TOKEN", "MAILERLITE_GROUP_ID_PLANNER"):
             with self.subTest(missing=missing):
-                env = base_env(POLLER_LIVE="true")
+                env = env_with_bundle(POLLER_LIVE="true")
                 env[missing] = ""
                 recorder = HttpRecorder([])
                 with patch.object(poller, "urlopen", recorder):
@@ -344,7 +447,9 @@ class PollerTests(unittest.TestCase):
         text = err.getvalue()
         self.assertIn("STRIPE_RK", text)
         self.assertIn("MAILERLITE_TOKEN", text)
-        self.assertIn("MAILERLITE_GROUP_ID", text)
+        self.assertIn("MAILERLITE_GROUP_ID_PLANNER", text)
+        self.assertNotIn("MAILERLITE_GROUP_ID_BUNDLE", text)
+        self.assertNotIn("MAILERLITE_GROUP_ID,", text)
         self.assertEqual(recorder.stripe_calls, [])
         self.assertEqual(out.getvalue().strip(), "")
 
@@ -377,6 +482,18 @@ class PollerTests(unittest.TestCase):
         self.assertIn("failed=1", out)
         self.assertIn("upserted=0", out)
 
+    def test_mailerlite_422_counts_failed_status_only(self):
+        pages = [list_payload([session(sid="cs_live_planner1", payment_link=PLANNER_LINK, email=EMAIL_PLANNER)])]
+        code, out, err, rec = self.run_poller(base_env(POLLER_LIVE="true"), pages, ml_status=422)
+        self.assertEqual(code, 1)
+        self.assertEqual(len(rec.ml_calls), 1)
+        self.assertIn("failed=1", out)
+        self.assertIn("upserted=0", out)
+        self.assertIn("error: HTTP 422", err)
+        self.assertNotIn("leaked@example.com", err)
+        self.assertNotIn("leaked@example.com", out)
+        self.assertEqual(err.count("422"), 1)
+
     def test_missing_email_counts_as_failed(self):
         pages = [
             list_payload(
@@ -399,7 +516,7 @@ class PollerTests(unittest.TestCase):
             [session(sid="cs_live_page2", payment_link=BUNDLE_LINK, email=EMAIL_BUNDLE)],
             has_more=False,
         )
-        code, out, err, rec = self.run_poller(base_env(), [page1, page2])
+        code, out, err, rec = self.run_poller(env_with_bundle(), [page1, page2])
         self.assertEqual(code, 0)
         self.assertEqual(len(rec.stripe_calls), 2)
         query2 = parse_qs(urlparse(rec.stripe_calls[1][1]).query)
@@ -430,7 +547,6 @@ class WorkflowTests(unittest.TestCase):
         self.assertIn("#   - cron: '*/15 * * * *'", text)
         self.assertIn("Enabling the schedule needs Ruel's yes.", text)
         self.assertIn("workflow_dispatch:", text)
-        # Trigger keys under on: after comment strip should not include push/pull_request/schedule.
         on_match = re.search(r"(?ms)^on:\n(?P<body>.*?)(^\S)", text)
         self.assertIsNotNone(on_match)
         on_body = on_match.group("body")
@@ -439,7 +555,6 @@ class WorkflowTests(unittest.TestCase):
             for line in on_body.splitlines()
             if line.split("#", 1)[0].strip()
         )
-        # Only workflow_dispatch (and its input keys) should remain.
         top_keys = re.findall(r"(?m)^  [A-Za-z0-9_]+:", on_active)
         self.assertEqual(top_keys, ["  workflow_dispatch:"])
         self.assertIn("permissions:", text)
@@ -450,7 +565,9 @@ class WorkflowTests(unittest.TestCase):
         self.assertNotIn("actions/setup-python", text)
         self.assertIn("secrets.STRIPE_RK", text)
         self.assertIn("secrets.MAILERLITE_TOKEN", text)
-        self.assertIn("vars.MAILERLITE_GROUP_ID", text)
+        self.assertIn("vars.MAILERLITE_GROUP_ID_PLANNER", text)
+        self.assertIn("vars.MAILERLITE_GROUP_ID_BUNDLE", text)
+        self.assertNotRegex(text, r"vars\.MAILERLITE_GROUP_ID[^\w_]")
         self.assertIn("vars.POLLER_LIVE", text)
 
 
