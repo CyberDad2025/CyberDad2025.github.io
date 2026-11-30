@@ -131,17 +131,11 @@ for name, spec in PAGES.items():
     for field, value in (("description", desc), ("og:title", og_title), ("og:description", og_desc), ("twitter:title", tw_title), ("twitter:description", tw_desc)):
         check(value is not None and not PRICE_IN_PREVIEW.search(value), f"{label} {field} has no price")
     check(canonical == spec["canonical"], f"{label} canonical is {spec['canonical']}")
-    if name == "sales":
-        check(og_url == spec["url"] and og_type == "product", f"{label} og:url is the page and og:type is product")
-        amt = first_tag(html, r'<meta property="product:price:amount" content="([^"]*)"')
-        cur = first_tag(html, r'<meta property="product:price:currency" content="([^"]*)"')
-        avail = first_tag(html, r'<meta property="product:availability" content="([^"]*)"')
-        check(amt == "{{ pp.price_planner }}", f"{label} product:price:amount reads pp.price_planner")
-        check(cur == "{{ pp.price_currency }}", f"{label} product:price:currency reads pp.price_currency")
-        check(avail == "in stock", f"{label} product:availability is in stock")
-    else:
-        check(og_url == spec["url"] and og_type == "website", f"{label} og:url is the page and og:type is website")
-        check('property="product:price:amount"' not in html, f"{label} has no product:price:amount tag")
+    check(og_url == spec["url"] and og_type == "website", f"{label} og:url is the page and og:type is website")
+    check('property="product:price:amount"' not in html, f"{label} has no product:price:amount tag")
+    check('property="product:price:currency"' not in html, f"{label} has no product:price:currency tag")
+    check('property="product:availability"' not in html, f"{label} has no product:availability tag")
+    check('property="og:price:amount"' not in html and 'property="og:price:currency"' not in html, f"{label} has no og:price tags")
     check(og_image == "https://getcyberdadkit.com/paycheck-planner/assets/paycheck-planner-og-1200x630.png", f"{label} og:image is the existing 1200x630 planner image")
     check(tw_card == "summary_large_image", f"{label} twitter:card is summary_large_image")
     check(re.search(r"(?s)^---.*?sitemap:\s*true.*?---", html) is not None, f"{label} front matter has sitemap: true")
@@ -202,10 +196,9 @@ if SITE and (SITE / "sitemap.xml").is_file():
                 if name == "sales":
                     check(offer.get("priceValidUntil") == "2026-12-31", "[built sales] Offer priceValidUntil is 2026-12-31")
                     check(product.get("url") == spec["url"], "[built sales] Product url is the canonical page")
-                    check(first_tag(bhtml, r'<meta property="og:type" content="([^"]*)"') == "product", "[built sales] og:type is product")
-                    check(first_tag(bhtml, r'<meta property="product:price:amount" content="([^"]*)"') == values["price_planner"], "[built sales] product:price:amount is 14.99")
-                    check(first_tag(bhtml, r'<meta property="product:price:currency" content="([^"]*)"') == "USD", "[built sales] product:price:currency is USD")
-                    check(first_tag(bhtml, r'<meta property="product:availability" content="([^"]*)"') == "in stock", "[built sales] product:availability is in stock")
+                    check(first_tag(bhtml, r'<meta property="og:type" content="([^"]*)"') == "website", "[built sales] og:type is website")
+                    check('property="product:price' not in bhtml and 'property="og:price' not in bhtml, "[built sales] has no product:price or og:price tags")
+                    check('property="product:availability"' not in bhtml, "[built sales] has no product:availability tag")
                 check("aggregateRating" not in product and "review" not in product, f"[built {name}] Product JSON-LD has no aggregateRating or review")
         else:
             check(False, f"[built {name}] {spec['built']} is missing")
