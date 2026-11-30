@@ -437,6 +437,10 @@ try:
         "holiday/index.html",
         "shop/index.html",
         "scripts/pinterest_traffic_blitz.py",
+        # og-price-1129: drop OG product price tags on the other product pages in the same commit.
+        "holiday/travel-adventure/index.html",
+        "planner/2027/index.html",
+        "screen-free/index.html",
     }
     # Product files only. A later PR that edits this test, or the shared
     # homepage, must not retrigger the paycheck-only allowlist.

@@ -443,21 +443,21 @@ def json_ld_blocks(html: str) -> list:
 
 TA_PAGE_URL = "https://getcyberdadkit.com/holiday/travel-adventure/"
 # Title, meta and og:description are the Growth handoff (SEO-HANDOFF.md v2).
-# Pinterest rich-pin structure (og:type product, og:price, image, JSON-LD Offer) is unchanged.
+# og:type is website and OG price tags are removed. JSON-LD Offer price is unchanged.
 TA_OG_DESCRIPTION = 'Heading out for Thanksgiving? Travel Adventure is a printable road-trip activity pack. Instant digital download for US customers. Print it before you leave.'
 
 
 def travel_rich_pin_checks(html: str, label: str) -> list[tuple[bool, str]]:
-    """Product rich-pin tags for the Travel Adventure page only."""
+    """Travel Adventure link-preview tags: no OG product price, JSON-LD Offer unchanged."""
     results: list[tuple[bool, str]] = []
 
     def add(ok: bool, message: str) -> None:
         results.append((ok, message))
 
-    add(meta_content(html, "property", "og:type") == "product", f"{label} og:type is product")
+    add(meta_content(html, "property", "og:type") == "website", f"{label} og:type is website")
     add(meta_content(html, "property", "og:site_name") == "CyberDadKit", f"{label} og:site_name is CyberDadKit")
-    add(meta_content(html, "property", "og:price:amount") == "4.99", f"{label} og:price:amount is 4.99")
-    add(meta_content(html, "property", "og:price:currency") == "USD", f"{label} og:price:currency is USD")
+    add('property="og:price:amount"' not in html and 'property="og:price:currency"' not in html, f"{label} has no og:price tags")
+    add('property="product:price' not in html and 'property="product:availability"' not in html, f"{label} has no product:price or product:availability tags")
     add(meta_content(html, "property", "og:description") == TA_OG_DESCRIPTION, f"{label} og:description is unchanged")
     raw_blocks = re.findall(r'<script type="application/ld\+json">\s*(.*?)\s*</script>', html, re.S)
     add(len(raw_blocks) == 1, f"{label} has exactly one JSON-LD block")
@@ -1435,9 +1435,9 @@ def main() -> int:
             price_hits.append(path.relative_to(ROOT).as_posix())
     price_hits.sort()
     check(
-        price_hits == ["holiday/travel-adventure/index.html"],
-        "og:price:amount appears only on the Travel Adventure page"
-        + ("" if price_hits == ["holiday/travel-adventure/index.html"] else ": " + ", ".join(price_hits)),
+        price_hits == [],
+        "og:price:amount appears on no page"
+        + ("" if price_hits == [] else ": " + ", ".join(price_hits)),
     )
     check("og:price:amount" not in STORE.read_text(encoding="utf-8"), "/holiday/ source has no og:price:amount")
     built_travel = ROOT / "_site" / "holiday" / "travel-adventure" / "index.html"
