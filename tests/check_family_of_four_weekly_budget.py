@@ -40,6 +40,53 @@ def front_matter(text: str) -> dict[str, str]:
     return fm
 
 
+def check_widths(built: Path) -> None:
+    """Phone and desktop width checks in headless Chromium against the built site (skipped if Playwright is missing).
+    GA, AdSense and every other external host are aborted; any Stripe or Netlify function request is recorded and fails the check."""
+    try:
+        from playwright.sync_api import sync_playwright
+    except Exception:
+        print("note playwright not available, width checks skipped")
+        return
+    types = {".html": "text/html", ".css": "text/css", ".png": "image/png", ".js": "application/javascript", ".xml": "application/xml"}
+    bad: list[str] = []
+
+    def handler(route) -> None:
+        url = route.request.url
+        if "stripe.com" in url or "/.netlify/functions" in url:
+            bad.append(url)
+            return route.abort()
+        if not url.startswith("https://getcyberdadkit.com/"):
+            return route.abort()
+        rel = url.split("https://getcyberdadkit.com/", 1)[1].split("?")[0].split("#")[0]
+        f = SITE / rel
+        if f.is_dir():
+            f = f / "index.html"
+        if f.is_file():
+            return route.fulfill(status=200, content_type=types.get(f.suffix, "application/octet-stream"), body=f.read_bytes())
+        return route.fulfill(status=404, body="nf")
+
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        for width in (375, 390, 1280):
+            page = browser.new_page(viewport={"width": width, "height": 900})
+            page.route("**/*", handler)
+            page.goto("https://getcyberdadkit.com/family-of-four-weekly-budget/")
+            page.wait_for_timeout(300)
+            sw = page.evaluate("Math.max(document.documentElement.scrollWidth, document.body.scrollWidth)")
+            check(sw <= width, f"no horizontal scroll at {width}px (scrollWidth {sw})")
+            for bid in ("fq-buy", "fq-buy-bundle"):
+                box = page.evaluate("(id)=>{const e=document.getElementById(id);const r=e.getBoundingClientRect();return [r.left,r.right,e.scrollWidth>e.clientWidth+1]}", bid)
+                check(box[0] >= 0 and box[1] <= width and not box[2], f"{bid} sits inside the viewport and is not clipped at {width}px")
+            form = page.evaluate("(()=>{const e=document.getElementById('fq-email');const b=document.querySelector('#free-sample button');return [e.getBoundingClientRect().right,b.getBoundingClientRect().right,e.disabled,b.disabled]})()")
+            check(form[0] <= width and form[1] <= width and form[2] and form[3], f"sample box intact (disabled input and button inside the viewport) at {width}px")
+            imgs = page.evaluate("[...document.querySelectorAll('.fwb img')].map(i=>i.getBoundingClientRect().right)")
+            check(len(imgs) == 3 and all(r <= width for r in imgs), f"3 preview images fit inside {width}px")
+            page.close()
+        browser.close()
+    check(not bad, "no Stripe or Netlify function request during the width checks")
+
+
 def main() -> int:
     src = PAGE.read_text(encoding="utf-8") if PAGE.is_file() else ""
     fm = front_matter(src)
@@ -55,6 +102,10 @@ def main() -> int:
     check(re.search(r'id="fq-buy-bundle" href="STRIPE_BUNDLE_LINK_PENDING_RUEL"', src) is not None, "bundle href is the placeholder")
     check(re.search(r'<input id="fq-email" type="email" disabled', src) is not None, "MailerLite sample box input is disabled")
     check("buy.stripe.com" not in src and "checkout.stripe.com" not in src, "no real Stripe link yet")
+    css_src = CSS.read_text(encoding="utf-8")
+    comments = re.findall(r"<!--.*?-->|\{%-?\s*comment\s*-?%\}.*?\{%-?\s*endcomment\s*-?%\}|/\*.*?\*/", src + css_src, re.S)
+    check(not [c for c in comments if re.search(r"ruel", c, re.I)], "no HTML, Liquid or CSS comment in the page or its CSS mentions Ruel")
+    check(not comments, "no draft-note comments left in the page or its CSS")
     check("<script" not in src and "googletagmanager" not in src, "no own scripts or GA tag (comes from the layout include)")
     check(not re.search(r"[\u2014\u2013]", src + CSS.read_text(encoding="utf-8")), "no em or en dash in the page or its CSS")
     for name in ("preview-budget-page.png", "preview-week1-dinners.png", "preview-week1-grocery-list.png"):
@@ -78,12 +129,15 @@ def main() -> int:
         check(re.search(r'<link rel="canonical" href="https://getcyberdadkit.com/family-of-four-weekly-budget/"', head) is not None, "canonical is the new path")
         for p in PLACEHOLDERS:
             check(p in html, f"built page keeps placeholder: {p}")
+        check(not [c for c in re.findall(r"<!--.*?-->", html, re.S) if re.search(r"ruel", c, re.I)], "built page has no comment that mentions Ruel")
         sm = SITE / "sitemap.xml"
         check(sm.is_file() and "family-of-four-weekly-budget" not in sm.read_text(encoding="utf-8"), "built sitemap.xml has no family-of-four-weekly-budget URL")
         linked = [str(f.relative_to(SITE)) for f in SITE.rglob("*.html") if f != built and "/family-of-four-weekly-budget/" in f.read_text(encoding="utf-8", errors="ignore")]
         check(not linked, "no built page links to /family-of-four-weekly-budget/ " + (str(linked[:5]) if linked else ""))
     else:
         print("note built page not found at", built, "(source checks only)")
+    if built.is_file():
+        check_widths(built)
     print("\n%d failed" % len(failed) if failed else "\nall passed")
     return 1 if failed else 0
 

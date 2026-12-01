@@ -1,4 +1,3 @@
-/* Family of Four Weekly Budget sales page (DRAFT). Every rule is scoped under .fwb so it cannot touch the rest of the site. */
 .fwb{--navy:#2d1048;--violet:#5b1f99;--teal:#00705e;--pink:#d9246f;--pink-h:#b8165c;--cream:#fff6e5;--sun:#fff0b8;--yellow:#ffd23f;--coral:#ff6b4a;--pinksoft:#ffe0ec;--ink:#231433;--muted:#4a3b5c}
 .fwb *{box-sizing:border-box}
 .fwb{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:var(--cream);line-height:1.6}
@@ -53,3 +52,7 @@
 .fwb table.t td{border-bottom:1px solid #cdbfa8;padding:.4rem .6rem}
 .fwb .disclosure{border-top:4px solid var(--pink);background:#fff;padding:1.2rem 1rem;font-size:.88rem;color:var(--muted)}
 .fwb .disclosure div{max-width:62rem;margin:0 auto}
+.fwb .btn{max-width:100%;overflow-wrap:anywhere}
+.fwb img{max-width:100%;height:auto}
+.fwb .ph{overflow-wrap:anywhere}
+.fwb .bundle,.fwb .card,.fwb .hero{min-width:0}
