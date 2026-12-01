@@ -397,6 +397,14 @@ def checkout_drift() -> tuple[list[str], list[str], list[str]]:
             if set(PRICE_RE.findall(new)) - {"$14.99"}:
                 price_bad.append(name)
             continue
+        # DRAFT Family of Four Weekly Budget page (/family-weekly-budget/, noindex, placeholders for the Stripe links): no Stripe link,
+        # and only its own $4.99 price plus the cost estimates it prints from public price data.
+        if old_raw is None and name.startswith("family-weekly-budget/"):
+            if STRIPE_RE.findall(new):
+                stripe_bad.append(name)
+            if set(PRICE_RE.findall(new)) - {"$4.99", "$8.44", "$51.49", "$69.43", "$236.50"}:
+                price_bad.append(name)
+            continue
         # Optional planner signup include (feat/planner-email-capture-1125): one new MailerLite form token, no prices, no Stripe.
         if old_raw is None and name in {"_includes/paycheck-planner-signup.html", "_includes/paycheck-planner-ml-embed.html"}:
             if STRIPE_RE.findall(new):
