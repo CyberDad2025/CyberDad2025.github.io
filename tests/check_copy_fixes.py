@@ -405,6 +405,16 @@ def checkout_drift() -> tuple[list[str], list[str], list[str]]:
             if set(PRICE_RE.findall(new)) - {"$4.99", "$8.44", "$17.99", "$51.49", "$69.43", "$236.50"}:
                 price_bad.append(name)
             continue
+        # Family of Four Week 1 sample embed: official JFGPpm box, no prices, no Stripe.
+        if old_raw is None and name == "_includes/family-of-four-ml-embed.html":
+            if STRIPE_RE.findall(new):
+                stripe_bad.append(name)
+            if PRICE_RE.findall(new):
+                price_bad.append(name)
+            extra = set(FORM_RE.findall(new)) - {'data-form="JFGPpm"'}
+            if extra:
+                form_bad.append(name)
+            continue
         # Optional planner signup include (feat/planner-email-capture-1125): one new MailerLite form token, no prices, no Stripe.
         if old_raw is None and name in {"_includes/paycheck-planner-signup.html", "_includes/paycheck-planner-ml-embed.html"}:
             if STRIPE_RE.findall(new):

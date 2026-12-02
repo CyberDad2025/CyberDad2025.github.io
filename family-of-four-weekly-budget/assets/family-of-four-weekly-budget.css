@@ -56,3 +56,5 @@
 .fwb img{max-width:100%;height:auto}
 .fwb .ph{overflow-wrap:anywhere}
 .fwb .bundle,.fwb .card,.fwb .hero{min-width:0}
+.fwb #free-sample .ml-embedded{min-height:18rem;width:100%;max-width:100%}
+.fwb #free-sample .ml-embedded input:not([type="hidden"]),.fwb #free-sample .ml-embedded button{min-height:44px;max-width:100%}
