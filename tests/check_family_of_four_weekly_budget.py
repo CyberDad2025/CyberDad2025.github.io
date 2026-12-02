@@ -23,11 +23,12 @@ BUY_HREF = "https://buy.stripe.com/8x2fZg262biw36l4nZds40m"
 BUNDLE_HREF = "https://buy.stripe.com/28E6oGeSO0DScGV8Efds40n"
 GONE_TOKENS = ["STRIPE_LINK_PENDING", "STRIPE_BUNDLE_LINK_PENDING", "BUNDLE_PRICE_PENDING",
                 "[PENDING", "PENDING RUEL", "PLACEHOLDER", "mailerlite-form-placeholder", "id=\"fq-email\"",
-                "#free-sample", "DRAFT FOR REVIEW", "delivery method to be confirmed", "confirmation page", "download links appear"]
+                "#free-sample", "DRAFT FOR REVIEW", "delivery method to be confirmed"]
 REFUND_LINE = ("Full refund within 7 days of purchase. Email "
                '<a href="mailto:ruel@getcyberdadkit.com">ruel@getcyberdadkit.com</a> '
                "with the email you used at checkout.")
-DELIVERY_LINE = "After payment, your files are emailed to the address you used at checkout."
+DELIVERY_LINE = "Instant access after payment: your download links appear on the confirmation page."
+OLD_DELIVERY_LINE = "After payment, your files are emailed to the address you used at checkout."
 WHO_CAN_BUY = "Customers located in the United States and Canada."
 EMAIL = "ruel@getcyberdadkit.com"
 failed: list[str] = []
@@ -107,9 +108,9 @@ def main() -> int:
     check('<div class="draft">' not in src and "DRAFT FOR REVIEW" not in src, "no red DRAFT bar")
     check("#free-sample" not in src and 'id="free-sample"' not in src and "mailerlite" not in src.lower(), "no free-sample section, nav link, trust-bar link or MailerLite box")
     check(src.count(REFUND_LINE) == 2, "hero and FAQ both carry the live refund line (no policy link)")
-    check(DELIVERY_LINE in src, "delivery line says files are emailed after payment")
+    check(DELIVERY_LINE in src, "delivery line says download links appear on the confirmation page")
+    check(OLD_DELIVERY_LINE not in src, "emailed-files delivery line is gone")
     check("/refund-policy/" not in src and "See the refund policy" not in src, "page does not link to /refund-policy/")
-    check("confirmation page" not in src and "download links appear" not in src and "instant" not in src.lower(), "no confirmation-page or instant-download claim")
     check(f"<p>{WHO_CAN_BUY}</p>" in src, "Who can buy it FAQ is US and Canada")
     # The only allowed 'ruel' text is the support email (lowercase), twice in each refund line.
     other_ruel = [m.group(0) for m in re.finditer(r".{0,40}ruel.{0,40}", src, re.I) if EMAIL not in m.group(0).lower()]
@@ -120,6 +121,7 @@ def main() -> int:
     check(re.search(r'<a class="btn" id="fq-buy"[^>]*>Get the Family of Four Weekly Budget, \$4\.99</a>', src) is not None, "Buy button label shows $4.99")
     check('<p class="price"><strong>$4.99</strong> one payment.' in src and 'data-price="4.99"' in src, "price line and data-price are $4.99")
     check('<p class="price"><strong>$17.99</strong> for both, one payment.' in src, "bundle price line shows $17.99")
+    check('<p class="price"><strong>$17.99</strong> for both, one payment. <span class="small">Buying them separately is $4.99 plus the current Paycheck Planner price.</span></p>\n<p class="small">US and Canada customers only.</p>' in src, "US and Canada customers only sits directly under the bundle price line")
     check(re.search(r'<a class="btn" id="fq-buy-bundle"[^>]*>Get both for \$17\.99</a>', src) is not None, "bundle button label is 'Get both for $17.99'")
     for t in GONE_TOKENS:
         check(t not in src, f"no remaining {t} token in the page")
@@ -155,10 +157,11 @@ def main() -> int:
             check(t not in html, f"built page has no {t} token")
         check(html.count(REFUND_LINE) == 2, "built page has the refund line twice")
         check(DELIVERY_LINE in html and WHO_CAN_BUY in html, "built page has the delivery line and US-and-Canada FAQ")
+        check('<p class="small">US and Canada customers only.</p>' in html, "built page has US and Canada customers only under the bundle price")
         # The site footer (sitewide, unchanged) still has a Refund link to /refund-policy/. The page body must not.
         body = html.split("<div class=\"fwb\">", 1)[-1].split('<footer', 1)[0]
         check("/refund-policy/" not in body and "See the refund policy" not in body and "See the refund policy" not in html, "page body has no /refund-policy/ link (site footer is unchanged)")
-        check("confirmation page" not in html and "download links appear" not in html and "instant" not in html.lower(), "built page has no confirmation-page or instant-download claim")
+        check(OLD_DELIVERY_LINE not in html, "built page no longer has the emailed-files delivery line")
         check(not [c for c in re.findall(r"<!--.*?-->", html, re.S) if re.search(r"ruel", c, re.I)], "built page has no comment that mentions Ruel")
         check(not re.search(r"[\u2014\u2013]", html), "built page has no em or en dash")
         check(not re.search(r"\bguarantee\b", html, re.I), "built page has no 'guarantee'")
