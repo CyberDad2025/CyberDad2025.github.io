@@ -19,8 +19,13 @@ PAGE = ROOT / "family-of-four-weekly-budget" / "index.html"
 CSS = ROOT / "family-of-four-weekly-budget" / "assets" / "family-of-four-weekly-budget.css"
 ASSETS = ROOT / "family-of-four-weekly-budget" / "assets"
 SITE = Path(os.environ.get("COPY_FIX_SITE", "/tmp/cdk-copy-site"))
-PLACEHOLDERS = ["STRIPE_LINK_PENDING_RUEL", "STRIPE_BUNDLE_LINK_PENDING_RUEL", "BUNDLE_PRICE_PENDING_RUEL",
-                'id="mailerlite-form-placeholder"', "[PLACEHOLDER: embed the existing MailerLite sign-up form here."]
+BUY_HREF = "https://buy.stripe.com/8x2fZg262biw36l4nZds40m"
+BUNDLE_HREF = "https://buy.stripe.com/28E6oGeSO0DScGV8Efds40n"
+# Still placeholders on purpose (Ruel's refund wording, the existing MailerLite form). Not touched by the link and price fill.
+PLACEHOLDERS = ['id="mailerlite-form-placeholder"', "[PLACEHOLDER: embed the existing MailerLite sign-up form here.",
+                "[PENDING RUEL: refund wording.", "[PENDING RUEL: confirm refund wording before publishing.]",
+                "[PENDING RUEL: the Paycheck Planner is limited to customers in the United States and Canada."]
+GONE_TOKENS = ["STRIPE_LINK_PENDING", "STRIPE_BUNDLE_LINK_PENDING", "BUNDLE_PRICE_PENDING"]
 failed: list[str] = []
 
 
@@ -98,10 +103,17 @@ def main() -> int:
     check('<div class="draft">DRAFT FOR REVIEW ONLY.' in src, "red DRAFT bar present")
     for p in PLACEHOLDERS:
         check(p in src, f"placeholder kept: {p}")
-    check(re.search(r'id="fq-buy" href="STRIPE_LINK_PENDING_RUEL"', src) is not None, "Buy href is the placeholder")
-    check(re.search(r'id="fq-buy-bundle" href="STRIPE_BUNDLE_LINK_PENDING_RUEL"', src) is not None, "bundle href is the placeholder")
+    check(f'id="fq-buy" href="{BUY_HREF}"' in src, "Buy href is the exact $4.99 Payment Link")
+    check(f'id="fq-buy-bundle" href="{BUNDLE_HREF}"' in src, "bundle href is the exact bundle Payment Link")
+    check(sorted(re.findall(r"https://buy\.stripe\.com/[A-Za-z0-9]+", src)) == sorted([BUY_HREF, BUNDLE_HREF]), "the page has exactly those two Stripe links and no other")
+    check(re.search(r'<a class="btn" id="fq-buy"[^>]*>Get the Family of Four Weekly Budget, \$4\.99</a>', src) is not None, "Buy button label shows $4.99")
+    check('<p class="price"><strong>$4.99</strong> one payment.' in src and 'data-price="4.99"' in src, "price line and data-price are $4.99")
+    check('<p class="price"><strong>$17.99</strong> for both, one payment.' in src, "bundle price line shows $17.99")
+    check(re.search(r'<a class="btn" id="fq-buy-bundle"[^>]*>Get both for \$17\.99</a>', src) is not None, "bundle button label is 'Get both for $17.99'")
+    for t in GONE_TOKENS:
+        check(t not in src, f"no remaining {t} token in the page")
     check(re.search(r'<input id="fq-email" type="email" disabled', src) is not None, "MailerLite sample box input is disabled")
-    check("buy.stripe.com" not in src and "checkout.stripe.com" not in src, "no real Stripe link yet")
+    check("checkout.stripe.com" not in src, "no checkout.stripe.com URL in the page (hrefs are read from the file only, never requested)")
     css_src = CSS.read_text(encoding="utf-8")
     comments = re.findall(r"<!--.*?-->|\{%-?\s*comment\s*-?%\}.*?\{%-?\s*endcomment\s*-?%\}|/\*.*?\*/", src + css_src, re.S)
     check(not [c for c in comments if re.search(r"ruel", c, re.I)], "no HTML, Liquid or CSS comment in the page or its CSS mentions Ruel")
@@ -129,6 +141,9 @@ def main() -> int:
         check(re.search(r'<link rel="canonical" href="https://getcyberdadkit.com/family-of-four-weekly-budget/"', head) is not None, "canonical is the new path")
         for p in PLACEHOLDERS:
             check(p in html, f"built page keeps placeholder: {p}")
+        check(BUY_HREF in html and BUNDLE_HREF in html, "built page carries both Payment Link hrefs")
+        for t in GONE_TOKENS:
+            check(t not in html, f"built page has no {t} token")
         check(not [c for c in re.findall(r"<!--.*?-->", html, re.S) if re.search(r"ruel", c, re.I)], "built page has no comment that mentions Ruel")
         sm = SITE / "sitemap.xml"
         check(sm.is_file() and "family-of-four-weekly-budget" not in sm.read_text(encoding="utf-8"), "built sitemap.xml has no family-of-four-weekly-budget URL")
