@@ -26,7 +26,7 @@ ASSETS = ROOT / "family-of-four-weekly-budget" / "assets"
 SITE = Path(os.environ.get("COPY_FIX_SITE", "/tmp/cdk-copy-site"))
 BUY_HREF = "https://buy.stripe.com/8x2fZg262biw36l4nZds40m"
 BUNDLE_HREF = "https://buy.stripe.com/28E6oGeSO0DScGV8Efds40n"
-PDF_SHA = "ed48c7f98e0ca272f820990317a40b7ba7d1f8c85eb050c1f8f9cdfc0fb6333c"
+PDF_SHA = "752ebadeb0234f0913848eb4c40c237fd0df72a476b6bdd98608586477bef79c"
 FORM_SLUG = "JFGPpm"
 FORM_ID = "205748408329176553"
 GONE_TOKENS = ["STRIPE_LINK_PENDING", "STRIPE_BUNDLE_LINK_PENDING", "BUNDLE_PRICE_PENDING",
@@ -144,7 +144,7 @@ def main() -> int:
     check(fm.get("no_ads") == "true", "front matter no_ads: true")
     check('<div class="draft">' not in src and "DRAFT FOR REVIEW" not in src, "no red DRAFT bar")
     check('id="free-sample"' in src and 'href="/family-of-four-weekly-budget/#free-sample">Free sample</a>' in src
-          and 'href="#free-sample">Try the free week 1 sample</a>' in src,
+          and 'href="#free-sample">Try the free Week 1 sample</a>' in src,
           "free-sample section, nav link and trust-bar link are present")
     check('{% include family-of-four-ml-embed.html lazy=true %}' in src
           and src.count("family-of-four-ml-embed.html") == 1,
@@ -185,8 +185,12 @@ def main() -> int:
     check('<p class="price"><strong>$17.99</strong> for both, one payment. <span class="small">Buying them separately is $4.99 plus the current Paycheck Planner price.</span></p>\n<p class="small">US and Canada customers only.</p>' in src, "US and Canada customers only sits directly under the bundle price line")
     check(re.search(r'<a class="btn" id="fq-buy-bundle"[^>]*>Get both for \$17\.99</a>', src) is not None, "bundle button label is 'Get both for $17.99'")
     sample = src.split('id="free-sample"', 1)[-1].split("</section>", 1)[0] if 'id="free-sample"' in src else ""
-    check("7 dinners" in sample and "Week 1 grocery list" in sample and "weekly budget page" in sample
-          and "sources page" in sample, "sample section names 7 dinners, the Week 1 grocery list, one budget page and a sources page")
+    check('<h2 id="free-sample-title">Try Week 1 free.</h2>' in src, "section heading is Try Week 1 free.")
+    check('href="#free-sample">Try the free Week 1 sample</a>' in src, "trust bar says Try the free Week 1 sample.")
+    check("Get a free Week 1 sample:" not in src and "See how it works before you buy." not in src,
+          "duplicated offer blurb above the MailerLite form is gone")
+    check("The sample includes a sources page." in sample and 'href="/privacy/"' in sample,
+          "sample section keeps the sources page line and the privacy policy link")
     check(not re.search(r"\$\d|4\.99|17\.99|price", sample, re.I), "sample section has no prices")
     for t in GONE_TOKENS:
         check(t not in src, f"no remaining {t} token in the page")
