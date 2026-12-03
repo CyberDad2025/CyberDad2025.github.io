@@ -17,7 +17,7 @@
     { key: "style_examples", label: "Style examples", type: "textarea", required: false,
       q: "Any websites whose look you like? Paste links or describe the style (for example \"clean and bright\"). Type \"skip\" if none." },
     { key: "budget", label: "Budget range", type: "choice", required: true,
-      chips: ["Under $500", "$500–$800", "$800–$1,500", "Over $1,500", "Not sure yet"],
+      chips: ["Under $1,500", "$1,500 to $3,000", "$3,000 to $5,000", "Over $5,000", "Not sure yet"],
       q: "What budget range are you thinking about for the rebuild? (This just helps us scope it.)" },
     { key: "timeline", label: "Timeline", type: "choice", required: true,
       chips: ["As soon as possible", "Within a month", "1–3 months", "Just exploring"],
