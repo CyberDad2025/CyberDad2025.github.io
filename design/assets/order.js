@@ -103,7 +103,7 @@
       var d = values(form);
       if (form.elements.website_hp && form.elements.website_hp.value) { show(form, "order-done", d); return; } // spam trap: pretend success, send nothing
       if (!live) { fallback(form, d, false); if (!window.SITE_NO_NAVIGATE) window.location.href = mailtoHref(); return; }
-      form.setAttribute("aria-busy", "true"); btn.disabled = true; status.textContent = "Sending your question…";
+      form.setAttribute("aria-busy", "true"); btn.disabled = true; status.textContent = "Sending your question...";
       postMailerLite(d).then(function (ok) {
         form.removeAttribute("aria-busy"); btn.disabled = false; status.textContent = "";
         if (ok) show(form, "order-done", d); else fallback(form, d, true);

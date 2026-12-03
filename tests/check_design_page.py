@@ -101,8 +101,29 @@ def main() -> int:
     for c, (price, listp) in zip(bundles, want):
         if price not in c["text"] or listp not in c["text"]:
             errors.append(f"bundle card missing {price} or {listp}")
+        if "Estimated starting at about" not in c["text"]:
+            errors.append(f"bundle card missing estimated-starting wording for {price}")
+        if "The final price is set after we agree on the scope in writing." not in c["text"]:
+            errors.append(f"bundle card missing final-price sentence for {price}")
         if c["hrefs"] != ["#start"]:
             errors.append(f"bundle card should link to #start, got {c['hrefs']}")
+    if 'data-package="Bundle: Refresh + Brand Kit (estimated starting at about $2,149)"' not in src:
+        errors.append("Refresh + Brand Kit data-package missing estimated wording")
+    if 'data-package="Bundle: Refresh Plus + Shop Kit (estimated starting at about $4,097)"' not in src:
+        errors.append("Refresh Plus + Shop Kit data-package missing estimated wording")
+    if 'value="Bundle: Refresh + Brand Kit (estimated starting at about $2,149)"' not in src:
+        errors.append("Refresh + Brand Kit radio value missing estimated wording")
+    if 'value="Bundle: Refresh Plus + Shop Kit (estimated starting at about $4,097)"' not in src:
+        errors.append("Refresh Plus + Shop Kit radio value missing estimated wording")
+    for bullet in (
+        "8 to 12 static graphics a month for one platform",
+        "1 round of changes per graphic",
+        "Files only: we don't post for you",
+        "Unused graphics don't roll over",
+        "Cancel by email; it ends at the end of the month you've paid for",
+    ):
+        if bullet not in src:
+            errors.append(f"Social Graphics missing bullet: {bullet}")
 
     if re.search("[\u2013\u2014]", src):
         errors.append("em or en dash in design/index.html")
