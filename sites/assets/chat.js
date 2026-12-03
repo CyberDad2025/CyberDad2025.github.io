@@ -20,7 +20,7 @@
       chips: ["Under $1,500", "$1,500 to $3,000", "$3,000 to $5,000", "Over $5,000", "Not sure yet"],
       q: "What budget range are you thinking about for the rebuild? (This just helps us scope it.)" },
     { key: "timeline", label: "Timeline", type: "choice", required: true,
-      chips: ["As soon as possible", "Within a month", "1–3 months", "Just exploring"],
+      chips: ["As soon as possible", "Within a month", "1 to 3 months", "Just exploring"],
       q: "When would you like the new site live?" },
     { key: "email", label: "Contact email", type: "email", required: true, auto: "email",
       q: "Last one: what email should we reply to? We only use it for this request.", validate: function (v) {
@@ -40,7 +40,7 @@
     panel = document.getElementById("chat-panel");
     var head = el("div", { class: "chat-head" });
     var t = el("div"); t.appendChild(el("h2", { id: "chat-title" }, "Request assistant"));
-    t.appendChild(el("p", null, "Automated — collects your request for our team. Not a live chat."));
+    t.appendChild(el("p", null, "Automated. It collects your request for our team. Not a live chat."));
     var x = el("button", { class: "chat-x", type: "button", "aria-label": "Close request assistant" }, "✕");
     x.addEventListener("click", close);
     head.appendChild(t); head.appendChild(x);
@@ -128,8 +128,8 @@
       if (sent) return; ok.disabled = true;
       window.SiteIntake.submit(answers, "chat-assistant", labels()).then(function (res) {
         var em = (window.SITE_CONFIG || {}).CONTACT_EMAIL;
-        if (res.mode === "mailto") { ok.disabled = false; say("Your email app should open with a new email addressed to " + em + ". " + (res.copied ? "Your answers are copied: paste them into the email" : "Your answers aren't in it yet: use \"Download my answers\" and attach the file") + ", then press Send there — I can't send it for you. If nothing opened, email " + em + " and attach your downloaded answers."); }
-        else if (res.ok) { sent = true; say("Thanks — your request was received. Our team will reply by email."); }
+        if (res.mode === "mailto") { ok.disabled = false; say("Your email app should open with a new email addressed to " + em + ". " + (res.copied ? "Your answers are copied: paste them into the email" : "Your answers aren't in it yet: use \"Download my answers\" and attach the file") + ", then press Send there. I can't send it for you. If nothing opened, email " + em + " and attach your downloaded answers."); }
+        else if (res.ok) { sent = true; say("Thanks, your request was received. Our team will reply by email."); }
         else { ok.disabled = false; say("Sorry, that didn't work. Please email " + (em || "us") + " or download your answers."); }
       });
     });
