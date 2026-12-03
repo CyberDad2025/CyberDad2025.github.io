@@ -148,17 +148,38 @@ def main() -> int:
         )
         now = PRICE_RE.findall(current) + SCHEMA_PRICE_RE.findall(current)
         old = PRICE_RE.findall(previous) + SCHEMA_PRICE_RE.findall(previous)
-        check(now == old, f"{label}: price strings are byte-identical to {MAIN}")
+        if label == "/sites/":
+            # This change updates Sites rebuild tiers to estimated starting prices.
+            check(
+                "$499" not in current and "$799" not in current and "$1,499" not in current,
+                f"{label}: old $499 / $799 / $1,499 rebuild prices are gone",
+            )
+            check(
+                current.count("$1,500") >= 1
+                and current.count("$3,000") >= 1
+                and current.count("$5,000") >= 1,
+                f"{label}: estimated starting prices $1,500, $3,000 and $5,000 are present",
+            )
+            check(
+                "Estimated starting at about" in current
+                and "The final price is set after we agree on the scope in writing." in current,
+                f"{label}: prices are labeled as estimates pending a written scope",
+            )
+        else:
+            check(now == old, f"{label}: price strings are byte-identical to {MAIN}")
         check(
             INCLUDE_RE.findall(current) == INCLUDE_RE.findall(previous),
             f"{label}: {{% include %}} tags are byte-identical to {MAIN}",
         )
         foot_now, foot_old = first(current, FOOTER_RE), first(previous, FOOTER_RE)
-        # /sites/ footer: the two em dashes become a colon and a comma; no other words change.
+        # /sites/ footer: estimated starting prices; also accept the older em dash form.
         if label == "/sites/" and foot_old:
             foot_old = foot_old.replace(
                 "</strong> — fixed prices, handled by email.",
+                "</strong>: estimated starting prices, handled by email.",
+            ).replace(
                 "</strong>: fixed prices, handled by email.",
+                "</strong>: estimated starting prices, handled by email.",
             ).replace(
                 "Example designs use fictional businesses — not real companies or client work.",
                 "Example designs use fictional businesses, not real companies or client work.",
