@@ -75,6 +75,13 @@ SHIELD_HREF_RE = re.compile(r"""href\s*=\s*["'][^"']*shield-kit""", re.I)
 # the about-page "$47" product sentence, and the "$2 signup bonus" inside the
 # partner commission-rate list. No price token may be added or rewritten.
 ALLOWED_PRICE_REMOVALS = {
+    # Sites rebuild tiers drop the published $499 / $799 menu (and $1,499, whose
+    # $1 token is replaced by $1 from $1,500 in most files; sites/index.html keeps
+    # a net +3 $1 from more $1,500 mentions).
+    "faq/index.html": Counter({"$499": 1, "$799": 1}),
+    "sites/refund/index.html": Counter({"$499": 1, "$799": 1}),
+    "sites/index.html": Counter({"$499": 10, "$799": 8}),
+    "sites/assets/order.js": Counter({"$499": 1, "$799": 1}),
     "about.md": Counter({"$47": 1}),
     "affiliate-disclosure.html": Counter({"$2": 1}),
     # Follow-up SMALL 1117: drop the retired $11.99 Kids' Table + Gather & Play bundle price from the KT refund page.
@@ -107,10 +114,13 @@ ALLOWED_PRICE_ADDITIONS = {
     "holiday/host-kit/index.html": None,
     # One-page shop: the ta-crosslink $4.99, travel-adventure and table-set entries
     # are on main now (the product pages became redirect stubs), so they were dropped.
-    # M-S65 sign-off pack: FAQ and Sites refund pages repeat already-live prices.
-    # $1 is PRICE_RE's match on $1,499 (the comma cuts the token). No product price changed.
-    "faq/index.html": Counter({"$14.99": 1, "$19.99": 1, "$39": 1, "$499": 1, "$799": 1, "$1": 1, "$49": 1, "$89": 1, "$149": 1}),
-    "sites/refund/index.html": Counter({"$149": 1}),
+    # Sites rebuild tiers: estimated starting prices about $1,500 / $3,000 / $5,000
+    # replace the live $499 / $799 / $1,499 menu. PRICE_RE cuts on the comma, so
+    # $1,500 is $1, $3,000 is $3, and $5,000 is $5.
+    "faq/index.html": Counter({"$3": 1, "$5": 1}),
+    "sites/refund/index.html": Counter({"$3": 1, "$5": 1}),
+    "sites/index.html": Counter({"$1": 3, "$3": 9, "$5": 9}),
+    "sites/assets/order.js": Counter({"$3": 1, "$5": 1}),
 }
 ONE_PAGE_STUBS = {
     "shop/index.html",
