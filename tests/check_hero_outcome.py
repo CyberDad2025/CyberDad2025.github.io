@@ -161,9 +161,10 @@ def main() -> int:
                 f"{label}: estimated starting prices $1,500, $3,000 and $5,000 are present",
             )
             check(
-                "Estimated starting at about" in current
-                and "The final price is set after we agree on the scope in writing." in current,
-                f"{label}: prices are labeled as estimates pending a written scope",
+                "Estimated starting at about" not in current
+                and "price-est" not in current
+                and current.count("Final price is set after we agree on the scope in writing.") == 1,
+                f"{label}: no estimate labels over prices, and the written-scope line appears exactly once",
             )
         else:
             check(now == old, f"{label}: price strings are byte-identical to {MAIN}")
@@ -172,14 +173,17 @@ def main() -> int:
             f"{label}: {{% include %}} tags are byte-identical to {MAIN}",
         )
         foot_now, foot_old = first(current, FOOTER_RE), first(previous, FOOTER_RE)
-        # /sites/ footer: estimated starting prices; also accept the older em dash form.
+        # /sites/ footer: the price words were dropped (handled by email, in writing); also accept the older forms.
         if label == "/sites/" and foot_old:
             foot_old = foot_old.replace(
                 "</strong> — fixed prices, handled by email.",
-                "</strong>: estimated starting prices, handled by email.",
+                "</strong>: handled by email, in writing.",
             ).replace(
                 "</strong>: fixed prices, handled by email.",
+                "</strong>: handled by email, in writing.",
+            ).replace(
                 "</strong>: estimated starting prices, handled by email.",
+                "</strong>: handled by email, in writing.",
             ).replace(
                 "Example designs use fictional businesses — not real companies or client work.",
                 "Example designs use fictional businesses, not real companies or client work.",
