@@ -162,7 +162,7 @@ def main() -> int:
             )
             check(
                 "Estimated starting at about" in current
-                and "Final price set after we agree the scope in writing." in current,
+                and "The final price is set after we agree on the scope in writing." in current,
                 f"{label}: prices are labeled as estimates pending a written scope",
             )
         else:
