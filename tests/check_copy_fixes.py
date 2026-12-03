@@ -76,11 +76,11 @@ SHIELD_HREF_RE = re.compile(r"""href\s*=\s*["'][^"']*shield-kit""", re.I)
 # partner commission-rate list. No price token may be added or rewritten.
 ALLOWED_PRICE_REMOVALS = {
     # Sites rebuild tiers drop the published $499 / $799 menu (and $1,499, whose
-    # $1 token is replaced by $1 from $1,500 in most files; sites/index.html keeps
-    # a net +3 $1 from more $1,500 mentions).
+    # $1 token is replaced by $1 from $1,500 in most files). sites/index.html (premium
+    # pass on top of #1126) removes the repeated estimate wording: net -2 $1, -1 $3, -1 $5.
     "faq/index.html": Counter({"$499": 1, "$799": 1}),
     "sites/refund/index.html": Counter({"$499": 1, "$799": 1}),
-    "sites/index.html": Counter({"$499": 10, "$799": 8}),
+    "sites/index.html": Counter({"$1": 2, "$3": 1, "$5": 1}),
     "sites/assets/order.js": Counter({"$499": 1, "$799": 1}),
     "about.md": Counter({"$47": 1}),
     "affiliate-disclosure.html": Counter({"$2": 1}),
@@ -119,7 +119,7 @@ ALLOWED_PRICE_ADDITIONS = {
     # $1,500 is $1, $3,000 is $3, and $5,000 is $5.
     "faq/index.html": Counter({"$3": 1, "$5": 1}),
     "sites/refund/index.html": Counter({"$3": 1, "$5": 1}),
-    "sites/index.html": Counter({"$1": 3, "$3": 9, "$5": 9}),
+    "sites/index.html": Counter(),
     "sites/assets/order.js": Counter({"$3": 1, "$5": 1}),
 }
 ONE_PAGE_STUBS = {
