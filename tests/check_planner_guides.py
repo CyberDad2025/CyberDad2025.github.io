@@ -63,6 +63,13 @@ footer = FOOTER.read_text(encoding="utf-8") if FOOTER.is_file() else ""
 check(ADDRESS in footer, "planner footer still has the publisher line")
 check(CSS.is_file(), "planner CSS exists")
 
+for slug in ("paycheck-to-paycheck-budget", "biweekly-paycheck-budget-template"):
+    extra = DIR / slug / "index.html"
+    check(extra.is_file(), f"guides/{slug}/index.html exists")
+    etext = extra.read_text(encoding="utf-8") if extra.is_file() else ""
+    check("sitemap: true" in etext, f"[{slug}] is in the sitemap")
+    check(bool(re.search(r"(?m)^last_modified_at:\s*\d{4}-\d{2}-\d{2}T", etext)), f"[{slug}] has last_modified_at")
+
 for name, text in html.items():
     label = f"[{name}]"
     seen = visible_text(text)
@@ -81,6 +88,7 @@ for name, text in html.items():
     check(ADVICE in seen, f"{label} says a budgeting tool, not financial advice")
     check(US_CUSTOMERS in seen, f"{label} says US and Canada customers only")
     check("sitemap: true" in text, f"{label} is in the sitemap")
+    check(bool(re.search(r"(?m)^last_modified_at:\s*\d{4}-\d{2}-\d{2}T", text)), f"{label} has last_modified_at")
     check(text.count("<h1") == 1, f"{label} has one h1")
     check('lang="en"' in text and 'name="viewport"' in text, f"{label} has lang and viewport")
     check('rel="canonical"' in text, f"{label} has a canonical")

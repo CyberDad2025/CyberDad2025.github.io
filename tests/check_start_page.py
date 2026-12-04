@@ -81,6 +81,7 @@ def main() -> int:
     check(bool(fm) and re.search(r"(?m)^layout:\s*null\s*$", fm.group(1)), "start front matter has layout: null")
     check(bool(fm) and "noindex" not in fm.group(1), "start front matter has no noindex")
     check(bool(fm) and not re.search(r"(?m)^sitemap:\s*false\s*$", fm.group(1)), "start front matter does not set sitemap: false")
+    check(bool(fm) and re.search(r"(?m)^last_modified_at:\s*\d{4}-\d{2}-\d{2}T", fm.group(1)), "start front matter has last_modified_at")
     check('<meta name="robots" content="noindex">' not in text, "start head has no noindex robots meta")
 
     check("{% include paycheck-planner-signup.html %}" not in text, "start does not embed the Mini Sheet signup include")
@@ -91,6 +92,7 @@ def main() -> int:
     check(MINI_BODY_2 in text, "start Mini Sheet email and confirm lines match final copy")
     check('href="/cyberdadkit-privacy-policy.html"' in text, "privacy policy link goes to /cyberdadkit-privacy-policy.html")
     check(f'id="start-get-mini-sheet" href="/paycheck-planner/sample/"' in text, "Mini Sheet button goes to /paycheck-planner/sample/")
+    check(re.search(r'<a class="pp-btn" id="start-get-mini-sheet"', text), "Mini Sheet button uses the primary pp-btn style")
     check(MINI_BUTTON in text, "Mini Sheet button label matches final copy")
     check(MINI_UNDER in text, "line under the Mini Sheet button matches final copy")
 
@@ -106,6 +108,7 @@ def main() -> int:
     check(REFUND_SENTENCE in text, "start uses the 7-day refund sentence")
     check(PRICE_LINE in text, "price line is the short form of the live planner price")
     check('id="start-buy-planner" href="/paycheck-planner/"' in text, "start Buy CTA goes to /paycheck-planner/, not Stripe")
+    check(re.search(r'<a class="pp-btn pp-btn-alt" id="start-buy-planner"', text), "planner button uses the existing secondary pp-btn-alt style")
     check(PLANNER_BUTTON in text, "planner button label matches final copy")
     check(PLANNER_UNDER in text, "line under the planner button matches final copy")
     for line in FOOTER_LINES:
@@ -116,6 +119,11 @@ def main() -> int:
     buyers = text.find(BUYERS_TAG)
     footer = text.find('id="start-footer-lines"')
     check(mini != -1 and planner != -1 and mini < planner, "Mini Sheet section comes first, then the Planner")
+    main_m = re.search(r"<main\b[^>]*>.*?</main>", text, flags=re.S | re.I)
+    main_html = main_m.group(0) if main_m else ""
+    btns = [m.group(0) for m in re.finditer(r"<a\b[^>]*>", main_html, flags=re.I) if "pp-btn" in m.group(0)]
+    check(btns and 'id="start-get-mini-sheet"' in btns[0] and "pp-btn-alt" not in btns[0], "first button in main is the primary Mini Sheet CTA")
+    check(any('id="start-buy-planner"' in b and "pp-btn-alt" in b for b in btns), "paid planner CTA is a secondary button later in main")
     demo_at = text.find(DEMO_SRC)
     sample_at = text.find(SAMPLE_FILE_BODY)
     refund_at = text.find(REFUND_SENTENCE)
@@ -158,7 +166,12 @@ def main() -> int:
             check('<meta name="robots" content="noindex">' not in b, "built /start/ is indexable")
             check(HEADLINE in b and PRICE_LINE in b, "built /start/ has the final headline and price line")
             check('id="start-get-mini-sheet" href="/paycheck-planner/sample/"' in b, "built Mini Sheet button goes to /paycheck-planner/sample/")
+            check('class="pp-btn" id="start-get-mini-sheet"' in b, "built Mini Sheet button is still the primary style")
             check('id="start-buy-planner" href="/paycheck-planner/"' in b, "built Buy CTA still goes to /paycheck-planner/")
+            check('class="pp-btn pp-btn-alt" id="start-buy-planner"' in b, "built planner button is still the secondary style")
+            bmain = re.search(r"<main\b[^>]*>.*?</main>", b, flags=re.S | re.I)
+            bbtns = [m.group(0) for m in re.finditer(r"<a\b[^>]*>", bmain.group(0) if bmain else "", flags=re.I) if "pp-btn" in m.group(0)]
+            check(bbtns and 'id="start-get-mini-sheet"' in bbtns[0] and "pp-btn-alt" not in bbtns[0], "built first button in main is the primary Mini Sheet CTA")
             check('href="/cyberdadkit-privacy-policy.html"' in b, "built privacy policy link is /cyberdadkit-privacy-policy.html")
             stripe_hrefs = re.findall(r'<a [^>]*href="(https://(?:buy|checkout)\.stripe\.com/[^"]*)"', b)
             check(not stripe_hrefs, f"built /start/ has no Stripe checkout href ({stripe_hrefs})")
@@ -174,6 +187,29 @@ def main() -> int:
             sitemap = sm.read_text(encoding="utf-8")
             check("https://getcyberdadkit.com/start/" in sitemap or "https://getcyberdadkit.com/start/index.html" in sitemap, "built sitemap includes /start/")
             check("money-reset-kit" not in sitemap, "built sitemap omits hosted Money Reset Kit files")
+            FUNNEL = (
+                "https://getcyberdadkit.com/start/",
+                "https://getcyberdadkit.com/paycheck-planner/",
+                "https://getcyberdadkit.com/paycheck-planner/sample/",
+                "https://getcyberdadkit.com/family-of-four-weekly-budget/",
+                "https://getcyberdadkit.com/guides/paycheck-to-paycheck-budget/",
+                "https://getcyberdadkit.com/guides/biweekly-paycheck-budget-template/",
+                "https://getcyberdadkit.com/guides/bills-before-payday/",
+                "https://getcyberdadkit.com/guides/budget-by-paycheck/",
+                "https://getcyberdadkit.com/guides/three-paycheck-months-2027/",
+                "https://getcyberdadkit.com/guides/january-budget-reset/",
+            )
+            blocks = re.findall(r"<url>(.*?)</url>", sitemap, flags=re.S)
+            loc_lastmod = {}
+            for block in blocks:
+                loc_m = re.search(r"<loc>(.*?)</loc>", block)
+                lm_m = re.search(r"<lastmod>(.*?)</lastmod>", block)
+                if loc_m:
+                    loc_lastmod[loc_m.group(1)] = lm_m.group(1) if lm_m else ""
+            for loc in FUNNEL:
+                lm = loc_lastmod.get(loc, "")
+                check(loc in loc_lastmod, f"built sitemap includes {loc}")
+                check(bool(re.match(r"\d{4}-\d{2}-\d{2}T", lm)), f"built sitemap has lastmod on {loc} ({lm!r})")
         else:
             print("note  sitemap.xml not in --site dir")
         kit_dir = SITE / "assets" / "paycheck-planner" / "money-reset-kit"

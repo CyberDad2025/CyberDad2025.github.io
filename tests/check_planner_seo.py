@@ -145,6 +145,8 @@ for name, spec in PAGES.items():
     check(og_image == "https://getcyberdadkit.com/paycheck-planner/assets/paycheck-planner-og-1200x630.png", f"{label} og:image is the existing 1200x630 planner image")
     check(tw_card == "summary_large_image", f"{label} twitter:card is summary_large_image")
     check(re.search(r"(?s)^---.*?sitemap:\s*true.*?---", html) is not None, f"{label} front matter has sitemap: true")
+    if name == "sales":
+        check(re.search(r"(?m)^last_modified_at:\s*\d{4}-\d{2}-\d{2}T", html) is not None, f"{label} front matter has last_modified_at")
     check('name="robots"' not in html and "noindex" not in html, f"{label} is not noindexed")
 
     rendered = render_liquid(html, values)
@@ -190,6 +192,8 @@ if SITE and (SITE / "sitemap.xml").is_file():
     sm = (SITE / "sitemap.xml").read_text(encoding="utf-8")
     for name, spec in PAGES.items():
         check(f"<loc>{spec['loc']}</loc>" in sm, f"[built] sitemap lists {spec['loc']}")
+        if name == "sales":
+            check(bool(re.search(r"<loc>" + re.escape(spec["loc"]) + r"</loc>\s*<lastmod>\d{4}-\d{2}-\d{2}T", sm, re.S)), f"[built] sitemap has lastmod on {spec['loc']}")
         built = SITE / spec["built"]
         if built.is_file():
             bhtml = built.read_text(encoding="utf-8")
@@ -233,6 +237,7 @@ if SITE and (SITE / "sitemap.xml").is_file():
         check('name="robots" content="noindex"' in bstub, "[built /sample/] is noindexed")
     check("<loc>https://getcyberdadkit.com/sample/</loc>" not in sm, "[built] /sample/ is not in the sitemap")
     check("<loc>https://getcyberdadkit.com/paycheck-planner/sample/</loc>" in sm, "[built] sitemap lists /paycheck-planner/sample/")
+    check(bool(re.search(r"<loc>https://getcyberdadkit.com/paycheck-planner/sample/</loc>\s*<lastmod>\d{4}-\d{2}-\d{2}T", sm, re.S)), "[built] sitemap has lastmod on /paycheck-planner/sample/")
 else:
     print("NOTE: pass --site DIR after a jekyll build to assert the built sitemap and rendered JSON-LD.")
 
