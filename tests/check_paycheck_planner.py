@@ -375,6 +375,8 @@ check('id="holiday-picks"' in home and 'id="year-round"' in home, "home keeps th
 check(contrast("#0b7a4b", "#fffdf8") >= 4.5 and contrast("#14304f", "#f2c14e") >= 4.5 and contrast("#1d2939", "#fffdf8") >= 4.5, "homepage planner block text and button colors meet WCAG AA")
 for name in ("sales", "sample", "bundle", "refund"):
     check("noindex" not in html[name] and "sitemap: true" in html[name], f"[{name}] is indexable and in the sitemap")
+for name in ("sales", "sample"):
+    check(bool(re.search(r"(?m)^last_modified_at:\s*\d{4}-\d{2}-\d{2}T", html[name])), f"[{name}] front matter has last_modified_at")
 check('rel="canonical"' in html["sales"] and 'href="https://getcyberdadkit.com/paycheck-planner/"' in html["sales"], "[sales] canonical is the live URL")
 
 # ---------- design: calm palette, scoped to planner pages ----------
@@ -422,6 +424,9 @@ try:
         "tests/check_what_buyers_say.py",
         "tests/render_what_buyers_say.rb",
         "tests/check_start_page.py",
+        # indexing-1204: lastmod on the Family of Four funnel URL ships with the planner lastmod.
+        "family-of-four-weekly-budget/index.html",
+        "tests/check_family_of_four_weekly_budget.py",
         "_layouts/noindex-plain.html",
         # M-S65 sign-off pack publishes refund/FAQ pages in the same commit as the planner refund sentence.
         "faq/index.html",

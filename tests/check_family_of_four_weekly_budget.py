@@ -141,6 +141,7 @@ def main() -> int:
     check(fm.get("layout") == "default", "page uses the site layout (GA4 include, site footer)")
     check("noindex" not in fm or fm.get("noindex") in ("false", ""), "front matter does not set noindex")
     check(fm.get("sitemap") == "true", "front matter sitemap: true")
+    check(bool(re.match(r"\d{4}-\d{2}-\d{2}T", fm.get("last_modified_at") or "")), "front matter has last_modified_at")
     check(fm.get("no_ads") == "true", "front matter no_ads: true")
     check('<div class="draft">' not in src and "DRAFT FOR REVIEW" not in src, "no red DRAFT bar")
     check('id="free-sample"' in src and 'href="/family-of-four-weekly-budget/#free-sample">Free sample</a>' in src
