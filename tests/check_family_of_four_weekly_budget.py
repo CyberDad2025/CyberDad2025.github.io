@@ -248,8 +248,15 @@ def main() -> int:
         sm = SITE / "sitemap.xml"
         sm_text = sm.read_text(encoding="utf-8") if sm.is_file() else ""
         check(sm.is_file() and "https://getcyberdadkit.com/family-of-four-weekly-budget/" in sm_text, "built sitemap.xml lists the page")
-        linked = [str(f.relative_to(SITE)) for f in SITE.rglob("*.html") if f != built and "/family-of-four-weekly-budget/" in f.read_text(encoding="utf-8", errors="ignore")]
-        check(not linked, "no built page links to /family-of-four-weekly-budget/ " + (str(linked[:5]) if linked else ""))
+        # Only the planner call to action box (_includes/planner-cta.html) on four seasonal pages may link here.
+        # tests/check_planner_cta_seasonal.py asserts that link is inside that box on those pages.
+        cta_pages = {"holiday/index.html", "planner/2027/index.html", "journal/2027/index.html", "screen-free/index.html"}
+        linked = [str(f.relative_to(SITE)) for f in SITE.rglob("*.html") if f != built and str(f.relative_to(SITE)) not in cta_pages and "/family-of-four-weekly-budget/" in f.read_text(encoding="utf-8", errors="ignore")]
+        check(not linked, "no built page links to /family-of-four-weekly-budget/ except the planner box pages " + (str(linked[:5]) if linked else ""))
+        for rel in sorted(cta_pages):
+            page_html = (SITE / rel).read_text(encoding="utf-8", errors="ignore")
+            outside = re.sub(r'<section\b[^>]*\bid="planner-cta".*?</section>', "", page_html, flags=re.S)
+            check("/family-of-four-weekly-budget/" not in outside, f"{rel} links to the Family of Four page only inside the planner box")
     else:
         print("note built page not found at", built, "(source checks only)")
     if built.is_file():

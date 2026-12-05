@@ -85,7 +85,10 @@ def without_qa_flag(html: str) -> str:
     return html.replace(QA_FLAG_BLOCK, "      gtag('config', 'G-5B1LNCPB56');\n")
 JOURNAL_HERO_PICTURE_RE = re.compile(r'<picture class="festive-cover">.*?</picture>', re.S)
 
+PLANNER_CTA_BOX_RE = re.compile(r'(?:  <!-- Same markup as _includes/planner-cta\.html.*?-->\n)?  <section class="hday-section cd-planner-cta".*?</section>\n\n', re.S)  # checked by check_planner_cta_seasonal.py
+
 def journal_without_hero_picture(html: str) -> str:
+    html = PLANNER_CTA_BOX_RE.sub("", html)
     return JOURNAL_HERO_PICTURE_RE.sub('<picture class="festive-cover">HERO</picture>', html)
 
 # Refund pages: only product-link hrefs may change (to /holiday/#card); the text stays the same,
