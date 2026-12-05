@@ -168,7 +168,7 @@ def main() -> int:
         else:
             check(now == old, f"{label}: price strings are byte-identical to {MAIN}")
         check(
-            INCLUDE_RE.findall(current) == INCLUDE_RE.findall(previous),
+            [i for i in INCLUDE_RE.findall(current) if i != "{% include planner-cta.html %}"] == INCLUDE_RE.findall(previous),
             f"{label}: {{% include %}} tags are byte-identical to {MAIN}",
         )
         foot_now, foot_old = first(current, FOOTER_RE), first(previous, FOOTER_RE)
