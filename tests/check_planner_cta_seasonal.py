@@ -26,7 +26,7 @@ INLINE_PAGES = {"/journal/2027/"}
 INCLUDE_TAG = "{% include planner-cta.html %}"
 EXPECTED_HREFS = ["/paycheck-planner/sample/", "/paycheck-planner/", "/family-of-four-weekly-budget/"]
 HEADING = "Planning the money side too?"
-BODY = "Start with a free one-page Mini Sheet that lines up your bills with each paycheck."
+BODY = "Start with a free one-month Mini Sheet that lines up your bills with each paycheck."
 LABELS = ["Get the free Mini Sheet", "See the Paycheck Planner", "Family of Four Weekly Budget"]
 BANNED = {
     "em or en dash": r"[\u2014\u2013]",
