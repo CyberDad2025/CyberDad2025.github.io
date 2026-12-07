@@ -29,6 +29,12 @@ layout: null
 .tier .was{color:var(--mut);font-size:.95rem;margin:-.4rem 0 .6rem}
 .one-shop{display:grid;gap:1rem}
 @media (min-width:760px){.one-shop{grid-template-columns:repeat(3,1fr)}}
+.samples{display:grid;gap:1.4rem}
+@media (min-width:760px){.samples{grid-template-columns:repeat(2,1fr)}.samples .ex-wide{grid-column:1/-1}}
+.samples img{display:block;width:100%;height:auto;border-radius:8px}
+.ex-flyer{display:grid;gap:1rem;align-items:center}
+@media (min-width:760px){.ex-flyer{grid-template-columns:minmax(0,340px) 1fr}}
+.concept-label{display:inline-block;font-size:.85rem;font-weight:600;color:var(--brand-d);border:1px solid currentColor;border-radius:99px;padding:.15rem .6rem;margin-bottom:.4rem}
 </style>
 {% include ga4.html %}
 <script src="/sites/assets/config.js" defer></script>
@@ -40,7 +46,7 @@ layout: null
 <header class="top"><div class="wrap bar">
   <a class="brand" href="/design/"><span class="brand-name">CyberDad Kit Design</span> <span class="brand-by">a service of CyberDad Kit LLC</span></a>
   <nav class="nav" aria-label="Main">
-    <a href="#pricing">Pricing</a><a href="#how">How it works</a><a href="#faq">FAQ</a><a href="/sites/">Website rebuilds</a><a href="/paycheck-planner/">Planners</a>
+    <a href="#samples">Samples</a><a href="#pricing">Pricing</a><a href="#how">How it works</a><a href="#faq">FAQ</a><a href="/sites/">Website rebuilds</a><a href="/paycheck-planner/">Planners</a>
   </nav>
   <a class="btn btn-p btn-sm" href="#pricing">See packages</a>
 </div></header>
@@ -71,6 +77,49 @@ layout: null
     <li><strong>Review, request changes, get your files.</strong> We email your first designs, you send changes within the rounds your package includes, and you get your final files by email.</li>
   </ol>
   <p class="muted">Every question gets a written answer, so you always have a record.</p>
+</div></section>
+
+<section id="samples" class="band" aria-labelledby="samples-h"><div class="wrap">
+  <h2 id="samples-h">Concept samples</h2>
+  <p class="note-box"><strong>Concept work, not a client project.</strong> These are <strong>fictional businesses</strong> we invented to show our design approach. The names, phone numbers and web addresses are made up. Every mark is original vector work set in free, open-licensed fonts.</p>
+  <div class="samples">
+    <figure class="ex">
+      <img src="assets/concepts/01-marlquill-coffee-board-640.webp" srcset="assets/concepts/01-marlquill-coffee-board-640.webp 640w, assets/concepts/01-marlquill-coffee-board.webp 1200w" sizes="(min-width:1100px) 520px, (min-width:760px) 46vw, 92vw" width="1200" height="750" loading="lazy" decoding="async" alt="Concept work: Marlquill Coffee House, a fictional coffee shop. A quill drawn as a split coffee bean, shown as a full lockup, reversed mark, one-color version and on a cup sleeve">
+      <figcaption><span class="concept-label">Concept work, not a client project.</span><br><strong>Marlquill Coffee House (fictional coffee shop).</strong> A quill drawn as a split coffee bean, shown as a full lockup, reversed mark, one-color version and on a cup sleeve.</figcaption>
+    </figure>
+    <figure class="ex">
+      <img src="assets/concepts/02-bahiaward-lawn-care-board-640.webp" srcset="assets/concepts/02-bahiaward-lawn-care-board-640.webp 640w, assets/concepts/02-bahiaward-lawn-care-board.webp 1200w" sizes="(min-width:1100px) 520px, (min-width:760px) 46vw, 92vw" width="1200" height="750" loading="lazy" decoding="async" alt="Concept work: Bahiaward Lawn Care, a fictional lawn care business. Mowing stripes shaped into a shield with three blades of grass, built to read from the street on a yard sign">
+      <figcaption><span class="concept-label">Concept work, not a client project.</span><br><strong>Bahiaward Lawn Care (fictional lawn care business).</strong> Mowing stripes shaped into a shield with three blades of grass, built to read from the street on a yard sign.</figcaption>
+    </figure>
+    <figure class="ex">
+      <img src="assets/concepts/03-kestrowatt-electric-board-640.webp" srcset="assets/concepts/03-kestrowatt-electric-board-640.webp 640w, assets/concepts/03-kestrowatt-electric-board.webp 1200w" sizes="(min-width:1100px) 520px, (min-width:760px) 46vw, 92vw" width="1200" height="750" loading="lazy" decoding="async" alt="Concept work: Kestrowatt Electric, a fictional electrician. A kestrel built from a lightning bolt inside a hex nut, shown on a van door">
+      <figcaption><span class="concept-label">Concept work, not a client project.</span><br><strong>Kestrowatt Electric (fictional electrician).</strong> A kestrel built from a lightning bolt inside a hex nut, shown on a van door.</figcaption>
+    </figure>
+    <figure class="ex">
+      <img src="assets/concepts/04-strophollow-barbers-board-640.webp" srcset="assets/concepts/04-strophollow-barbers-board-640.webp 640w, assets/concepts/04-strophollow-barbers-board.webp 1200w" sizes="(min-width:1100px) 520px, (min-width:760px) 46vw, 92vw" width="1200" height="750" loading="lazy" decoding="async" alt="Concept work: Strophollow Barbers, a fictional barber. An arched shop doorway with a folded razor and pole stripes, shown as gold leaf on a mirror">
+      <figcaption><span class="concept-label">Concept work, not a client project.</span><br><strong>Strophollow Barbers (fictional barber).</strong> An arched shop doorway with a folded razor and pole stripes, shown as gold leaf on a mirror.</figcaption>
+    </figure>
+    <figure class="ex">
+      <img src="assets/concepts/05-loafwren-bakehouse-board-640.webp" srcset="assets/concepts/05-loafwren-bakehouse-board-640.webp 640w, assets/concepts/05-loafwren-bakehouse-board.webp 1200w" sizes="(min-width:1100px) 520px, (min-width:760px) 46vw, 92vw" width="1200" height="750" loading="lazy" decoding="async" alt="Concept work: Loafwren Bakehouse, a fictional bakery. A wren whose body is a scored loaf, shown as a seal on a kraft bag">
+      <figcaption><span class="concept-label">Concept work, not a client project.</span><br><strong>Loafwren Bakehouse (fictional bakery).</strong> A wren whose body is a scored loaf, shown as a seal on a kraft bag.</figcaption>
+    </figure>
+    <figure class="ex">
+      <img src="assets/concepts/06-gullwake-galley-board-640.webp" srcset="assets/concepts/06-gullwake-galley-board-640.webp 640w, assets/concepts/06-gullwake-galley-board.webp 1200w" sizes="(min-width:1100px) 520px, (min-width:760px) 46vw, 92vw" width="1200" height="750" loading="lazy" decoding="async" alt="Concept work: Gullwake Galley, a fictional food truck. A sticker roundel with a sun, a gull and a boat wake, shown on a serving window">
+      <figcaption><span class="concept-label">Concept work, not a client project.</span><br><strong>Gullwake Galley (fictional food truck).</strong> A sticker roundel with a sun, a gull and a boat wake, shown on a serving window.</figcaption>
+    </figure>
+    <figure class="ex">
+      <img src="assets/concepts/01-marlquill-coffee-brand-kit-640.webp" srcset="assets/concepts/01-marlquill-coffee-brand-kit-640.webp 640w, assets/concepts/01-marlquill-coffee-brand-kit.webp 1200w" sizes="(min-width:1100px) 520px, (min-width:760px) 46vw, 92vw" width="1200" height="750" loading="lazy" decoding="async" alt="Concept work: Marlquill Coffee House brand kit for a fictional coffee shop. Logo set, color palette with hex values, a free font pairing, and a business card front and back">
+      <figcaption><span class="concept-label">Concept work, not a client project.</span><br><strong>Marlquill Coffee House brand kit (fictional business).</strong> Logo set, color palette with hex values, a free font pairing, and a business card front and back.</figcaption>
+    </figure>
+    <figure class="ex">
+      <img src="assets/concepts/03-kestrowatt-electric-brand-kit-640.webp" srcset="assets/concepts/03-kestrowatt-electric-brand-kit-640.webp 640w, assets/concepts/03-kestrowatt-electric-brand-kit.webp 1200w" sizes="(min-width:1100px) 520px, (min-width:760px) 46vw, 92vw" width="1200" height="750" loading="lazy" decoding="async" alt="Concept work: Kestrowatt Electric brand kit for a fictional electrician. Logo set, color palette with hex values, a free font pairing, and a business card front and back">
+      <figcaption><span class="concept-label">Concept work, not a client project.</span><br><strong>Kestrowatt Electric brand kit (fictional business).</strong> Logo set, color palette with hex values, a free font pairing, and a business card front and back.</figcaption>
+    </figure>
+    <figure class="ex ex-wide ex-flyer">
+      <img src="assets/concepts/bahiaward-lawn-care-flyer-380.webp" srcset="assets/concepts/bahiaward-lawn-care-flyer-380.webp 380w, assets/concepts/bahiaward-lawn-care-flyer.webp 760w" sizes="(min-width:760px) 340px, 92vw" width="760" height="984" loading="lazy" decoding="async" alt="Concept work: a letter-size flyer for Bahiaward Lawn Care, a fictional lawn care business, listing services and a call to ask for a yard walk-through">
+      <figcaption><span class="concept-label">Concept work, not a client project.</span><br><strong>Bahiaward Lawn Care flyer (fictional lawn care business).</strong> A letter-size print flyer: services, one clear next step and contact details that read from across a driveway. Delivered as a 300 dpi PNG and a vector PDF.</figcaption>
+    </figure>
+  </div>
 </div></section>
 
 <section id="pricing" aria-labelledby="pr-h"><div class="wrap">
