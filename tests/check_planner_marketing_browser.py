@@ -196,7 +196,7 @@ with sync_playwright() as p:
     check(len(ids) == 2 and ids[0] == ids[1], "one opaque id per page view across both Buy buttons")
     # Page demo loop on /paycheck-planner/: attributes, below the hero, Buy above the fold, lazy attach, reduced motion.
     DEMO_SRC = "/paycheck-planner/assets/page-paycheck-planner-demo.mp4"
-    DEMO_POSTER = "/paycheck-planner/assets/page-paycheck-planner-demo-poster.webp"
+    DEMO_POSTER = "/paycheck-planner/assets/page-paycheck-planner-demo-poster-light.webp"
     DEMO_ARIA = (
         "Silent loop of the Paycheck Planner with sample numbers. "
         "Settings shows usual take-home pay entered. "

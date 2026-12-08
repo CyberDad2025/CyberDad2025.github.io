@@ -96,13 +96,14 @@ vattrs, vinner = (vm.group(1), vm.group(2)) if vm else ("", "")
 check(bool(vm) and 'id="pp-page-demo-video"' in vattrs and 'data-pp-video' in vattrs, "[sales] demo video has id and data-pp-video")
 check(all(a in vattrs.split() or a in vattrs for a in ("autoplay", "muted", "loop", "playsinline")) and 'preload="none"' in vattrs,
       "[sales] video has autoplay muted loop playsinline preload=none")
-check('poster="/paycheck-planner/assets/page-paycheck-planner-demo-poster.webp"' in vattrs, "[sales] video poster is the webp still")
+check('poster="/paycheck-planner/assets/page-paycheck-planner-demo-poster-light.webp"' in vattrs, "[sales] video poster is the light webp poster")
 check('data-src="/paycheck-planner/assets/page-paycheck-planner-demo.mp4"' in vattrs and re.search(r"\ssrc=", vattrs) is None,
       "[sales] MP4 is in data-src only (no src), so the poster can paint first")
 check('width="1920"' in vattrs and 'height="1080"' in vattrs, "[sales] video has explicit 1920x1080 to avoid layout shift")
 check(f'aria-label="{DEMO_ARIA}"' in vattrs, "[sales] video aria-label describes the sheet, sample numbers and leftover update")
-check(f'<img src="/paycheck-planner/assets/page-paycheck-planner-demo-poster.webp" width="1920" height="1080" alt="{DEMO_ARIA}">' in vinner,
-      "[sales] PNG poster fallback uses the same descriptive alt")
+POSTER_ALT = "The Bills sheet: each bill with its amount, due day of the month, autopay and active settings, with made-up sample numbers."
+check(f'<img src="/paycheck-planner/assets/page-paycheck-planner-demo-poster-light.webp" width="1920" height="1080" alt="{POSTER_ALT}">' in vinner,
+      "[sales] light poster img fallback alt describes the Bills sheet poster")
 demo = sales[sales.index('id="pp-page-demo"'):sales.index('id="previews"')]
 hero_img_at = sales.index('paycheck-planner-dashboard-600.webp')
 video_at = sales.index('id="pp-page-demo-video"')
