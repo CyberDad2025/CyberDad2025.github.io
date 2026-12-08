@@ -124,3 +124,36 @@ html.pp-bright body.pp .cd-site-footer a { color: #fff; }
 @media (prefers-reduced-motion: reduce) {
   html.pp-bright body.pp .pp-btn { transition: none; }
 }
+
+/* Page fixes 1208 (P-2, P-4): phone-framed This Paycheck still replaces the calculator photo in
+   "What it does for you", and is preview 3 in "A look inside the sheets". The phone image already
+   has its own bezel, so the card border and offset shadow are removed from it. */
+html.pp-bright body.pp #pp-photo-phone img,
+html.pp-bright body.pp .pp-preview-phone img { border: 0; box-shadow: none; border-radius: 0; background: transparent; }
+html.pp-bright body.pp .pp-preview-phone { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+html.pp-bright body.pp .pp-preview-phone img { width: 100%; max-width: 15rem; }
+@media (min-width: 760px) {
+  html.pp-bright body.pp .pp-previews > .pp-preview:last-child { align-self: center; }
+}
+@media (max-width: 759px) {
+  .pp-bright #pp-photo-phone { text-align: center; }
+  .pp-bright #pp-photo-phone img { width: auto; max-width: 15rem; height: auto; margin: 0 auto; object-fit: contain; }
+}
+/* Page fixes 1208 (P-2): on phones the hero is a flex column with explicit order values, so the new
+   phone and computer line takes the value list order and follows it (source order breaks the tie). */
+@media (max-width: 759px) {
+  body.pp #pp-value-stack + .pp-small { order: 9; margin: .5rem 0 0; }
+}
+/* Page fixes 1208: the added hero list item (P-3) and the phone and computer line (P-2) pushed the
+   desktop hero Buy below the 800px fold. Tighter desktop spacing and line height above the Buy put it
+   back above the fold. Phone widths are unchanged (the phone hero reorders the value list below Buy). */
+@media (min-width: 760px) {
+  .pp-bright .pp-hero { margin-top: .3rem; padding-top: .6rem; }
+  .pp-bright .pp-hero h1 { margin-bottom: .3rem; line-height: 1.02; }
+  .pp-bright .pp-lede { margin-bottom: .4rem; line-height: 1.4; }
+  .pp-bright #pp-value-stack { margin-bottom: .3rem; }
+  .pp-bright #pp-value-stack li { margin: .15rem 0; line-height: 1.4; }
+  .pp-bright #pp-value-stack + .pp-small { margin: .3rem 0 .35rem; }
+  .pp-bright #pp-urgency { margin-bottom: .35rem; }
+  .pp-bright #pp-deadline { margin-bottom: .3rem; }
+}
