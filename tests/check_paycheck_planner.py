@@ -312,7 +312,7 @@ def without_comments(t: str) -> str:
     t = re.sub(r"<!--.*?-->", " ", t, flags=re.S)
     return t
 
-for name, expect in (("sales", {"planner": 4, "bundle": 1}), ("bundle", {"planner": 0, "bundle": 1}), ("sample", {"planner": 1}), ("refund", {})):
+for name, expect in (("sales", {"planner": 4, "bundle": 1}), ("bundle", {"planner": 0, "bundle": 1}), ("sample", {"planner": 0}), ("refund", {})):  # page fixes 1208 S-1: the sample hero paid button became the free #signup anchor
     buttons = re.findall(r"<a [^>]*data-price=[^>]*>", without_comments(html[name]))
     planner = [b for b in buttons if "pp.stripe_url_planner" in b]
     bundle = [b for b in buttons if "pp.stripe_url_bundle" in b]

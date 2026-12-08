@@ -88,7 +88,12 @@ with sync_playwright() as p:
             above = [a for a in allbuy if a.is_visible() and (a.bounding_box() or {}).get("y", 9e9) + (a.bounding_box() or {}).get("height", 0) <= h]
             if key:
                 hrefs = [a.get_attribute("href") for a in above]
-                check(len(above) == 1 and hrefs == [URL[key]], f"[{name} {w}px] exactly one Buy above the fold, href equals yml ({len(above)} found)")
+                if name == "sample":
+                    # Page fixes 1208 S-1: the sample hero paid button became the free #signup anchor.
+                    free = [a for a in pg.query_selector_all('.pp-hero a.pp-btn[href="#signup"]') if a.is_visible() and (a.bounding_box() or {}).get("y", 9e9) + (a.bounding_box() or {}).get("height", 0) <= h]
+                    check(len(allbuy) == 0 and len(free) == 1, f"[sample {w}px] no Buy above the fold; the hero button is the free #signup anchor (Stripe links {len(allbuy)}, free anchors {len(free)})")
+                else:
+                    check(len(above) == 1 and hrefs == [URL[key]], f"[{name} {w}px] exactly one Buy above the fold, href equals yml ({len(above)} found)")
             else:
                 check(len(allbuy) == 0, f"[{name} {w}px] no Buy button (not appropriate on this page)")
             if SHOTS: pg.screenshot(path=str(SHOTS / f"{name}-{w}.png"))
@@ -98,7 +103,7 @@ with sync_playwright() as p:
     # the fallback must sendBeacon both events and must not also push them to dataLayer.
     for qa in (False, True):
         ctx = b.new_context(viewport={"width": 1280, "height": 800}); ctx.route("**/*", handler)
-        for name, path, btns, key in PAGES[:3]:
+        for name, path, btns, key in PAGES[:2]:  # sample has no Stripe Buy button since page fixes 1208 S-1; its anchor is checked below
             q = "?utm_source=pinterest&utm_medium=social&utm_campaign=pp-test&utm_content=pin1&utm_term=budget&other=x" + ("&cdk_qa=1" if qa else "")
             pg = ctx.new_page(); pg.goto(BASE + path + q, wait_until="load")
             sel = btns[0]; plain = pg.get_attribute(sel, "href")
@@ -150,6 +155,19 @@ with sync_playwright() as p:
             check(bool(cid_buy) and cid_buy == cid_co, f"[{name} qa={qa}] both fallback collect hits share one cid ({cid_buy!r} vs {cid_co!r})")
             pg.close()
         ctx.close()
+    # Page fixes 1208 S-1: the sample hero button is the free path anchor to #signup, not a Stripe Buy button.
+    ctx = b.new_context(viewport={"width": 1280, "height": 800}); ctx.route("**/*", handler)
+    pg = ctx.new_page(); pg.goto(BASE + "/paycheck-planner/sample/", wait_until="load")
+    hero_btns = pg.evaluate("() => Array.from(document.querySelectorAll('.pp-hero a.pp-btn')).map(a => [a.getAttribute('href'), a.textContent.trim(), a.id])")
+    check(hero_btns == [["#signup", "Send me the free sheet", ""]], f"[sample] hero has exactly one button, the free #signup anchor ({hero_btns})")
+    check(pg.evaluate("() => document.querySelectorAll('a[href^=\"https://buy.stripe.com/\"], a[href^=\"https://checkout.stripe.com/\"]').length") == 0, "[sample] no Stripe links anywhere on the sample page")
+    pg.click('.pp-hero a.pp-btn[href="#signup"]'); pg.wait_for_timeout(400)
+    landed = pg.evaluate("() => { var s = document.getElementById('signup'); var r = s ? s.getBoundingClientRect() : null; return {hash: location.hash, top: r ? Math.round(r.top) : null, title: s ? (s.querySelector('h2') || {}).textContent : null}; }")
+    check(landed["hash"] == "#signup" and landed["top"] is not None and 0 <= landed["top"] < 200 and (landed["title"] or "").strip() == "Send me the free sheet",
+          f"[sample] clicking the hero button lands on the Send me the free sheet signup section ({landed})")
+    lower = pg.evaluate("() => Array.from(document.querySelectorAll('a.pp-btn-alt')).map(a => [a.getAttribute('href'), a.textContent.trim()])")
+    check(["/paycheck-planner/", "See the Paycheck Planner"] in lower, f"[sample] lower Want the full year link to the product page is kept ({lower})")
+    pg.close(); ctx.close()
     # When the gtag library is already present, use the original gtag path only (no collect sendBeacon, no duplicates).
     ctx = b.new_context(viewport={"width": 1280, "height": 800}); ctx.route("**/*", handler)
     q = "?utm_source=pinterest&utm_medium=social&utm_campaign=pp-test&cdk_qa=1"

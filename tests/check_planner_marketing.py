@@ -36,7 +36,7 @@ LOST = "Lost your files? Email ruel@getcyberdadkit.com with your receipt and we'
 DASH = re.compile(r"[\u2014\u2013]")
 
 # ---- Buy above the fold: markup order (hero is the first section in main; Buy comes before image, sample link, trust row)
-for name, h, btn in (("sales", sales, "pp-buy-planner"), ("bundle", bundle, "pp-buy-bundle"), ("sample", sample, "pp-buy-planner")):
+for name, h, btn in (("sales", sales, "pp-buy-planner"), ("bundle", bundle, "pp-buy-bundle")):
     main = h[h.index('<main id="main"'):]
     check(main.index('class="pp-hero"') < main.index('id="%s"' % btn) < main.index("</section>"), f"[{name}] the Buy button ({btn}) is inside the first hero section")
     hero = main[:main.index("</section>")]
@@ -44,6 +44,13 @@ for name, h, btn in (("sales", sales, "pp-buy-planner"), ("bundle", bundle, "pp-
     check(b < hero.find("<img") or "<img" not in hero, f"[{name}] Buy comes before any hero image")
     check("sample/" not in hero[:b] and "Free sample" not in hero[:b], f"[{name}] no free sample link in the hero at or above the Buy button")
     check("pp-trust" not in hero[:b], f"[{name}] trust row sits after the Buy button")
+# Page fixes 1208 S-1: the sample hero no longer has a paid Buy button; its first action is the free #signup anchor.
+sm_main = sample[sample.index('<main id="main"'):]
+sm_hero = sm_main[:sm_main.index("</section>")]
+check('<p><a class="pp-btn" href="#signup">Send me the free sheet</a></p>' in sm_hero, "[sample] the hero button is the free path anchor to #signup (S-1)")
+check('id="signup"' in sample and sample.index('class="pp-hero"') < sample.index('id="signup"'), "[sample] the #signup section exists below the hero")
+check("pp-buy-planner" not in sample and "stripe_url_planner" not in sample and 'id="checkout"' not in sample, "[sample] no paid Buy button or Stripe href on the sample page (S-1)")
+check('<p><a class="pp-btn pp-btn-alt" href="/paycheck-planner/">See the Paycheck Planner</a></p>' in sample[sample.index('id="next-title"'):], "[sample] the lower Want the full year section keeps the link to the product page")
 check(pos(sales, 'id="checkout"') < pos(sales, 'class="pp-price-note"') < pos(sales, 'id="pp-trust"') < pos(sales, 'id="pp-sample-line"'),
       "[sales] order: Buy, launch price note, trust row, then the free sample link")
 check(pos(bundle, 'id="checkout"') < pos(bundle, 'id="pp-trust"') < pos(bundle, 'id="pp-sample-line"'), "[bundle] order: Buy, trust row, then the free sample link")
@@ -57,7 +64,7 @@ for n, h in (("sales", sales), ("bundle", bundle), ("sample", sample)):
         want = {"planner": "{{ pp.stripe_url_planner }}", "bundle": "{{ pp.stripe_url_bundle }}"}[m.group(2)]
         check(m.group(1) == want, f"[{n}] data-pp-ref={m.group(2)} Buy href reads the yml value")
     check("buy.stripe.com" not in h and "checkout.stripe.com" not in h, f"[{n}] hardcodes no Stripe URL")
-check(bool(re.search(r"data-pp-ref=\"planner\"", sales)) and bool(re.search(r"data-pp-ref=\"bundle\"", bundle)) and bool(re.search(r"data-pp-ref=\"planner\"", sample)), "planner Buy buttons on sales and sample, bundle Buy on bundle, all carry data-pp-ref")
+check(bool(re.search(r"data-pp-ref=\"planner\"", sales)) and bool(re.search(r"data-pp-ref=\"bundle\"", bundle)) and 'data-pp-ref="' not in sample, "planner Buy buttons on sales, bundle Buy on bundle, carry data-pp-ref; sample has no Buy button (S-1)")
 
 # ---- price note, trust row, badge
 check(vis(sales).count(PRICE_NOTE) == 1 and "pp-intro-note" not in sales and "Intro price" not in vis(sales), "[sales] one launch price note, no separate intro line")
@@ -124,8 +131,12 @@ check(DEMO_POSTER.is_file() and hashlib.sha256(DEMO_POSTER.read_bytes()).hexdige
       "demo poster webp is the Video Producer file (sha256 27c2702a...)")
 check(DEMO_PNG.is_file() and hashlib.sha256(DEMO_PNG.read_bytes()).hexdigest() == "a2fb0f138dfa2d98b26060fb16a8eef86c24ece8f9474a428fa21bd28b90c42f",
       "demo poster PNG fallback is the Video Producer file (sha256 a2fb0f13...)")
-STILLS = [("still-1-paycheck-plan", "ec7f7d46", 1600, 744, "Paycheck Plan"), ("still-2-bills", "02e55734", 1600, 656, "Bills"),
-          ("still-3-sinking-funds", "7d784daf", 1600, 659, "Sinking Funds"), ("still-4-savings-goals", "ed1e6a09", 1600, 854, "Savings Goals")]
+STILLS = [("still-1-paycheck-plan", "ec7f7d46", 1600, 744, "Paycheck Plan"), ("still-2-bills", "02e55734", 1600, 656, "Bills")]
+# Page fixes 1208 P-4: previews 3 and 4 are base planner stills (This Paycheck in a phone frame, Bill Calendar month grid).
+# The Plus Bundle still files stay in the repo; they are just no longer shown in #previews.
+NEW_PREVIEWS = [("paycheck-planner-this-paycheck-phone", 622, 1681, "This Paycheck", "This Paycheck, sample numbers."),
+                ("paycheck-planner-bill-calendar-month", 1573, 1439, "Bill Calendar", "Bill Calendar, sample numbers.")]
+PLUS_STILLS = [("still-3-sinking-funds", "7d784daf"), ("still-4-savings-goals", "ed1e6a09")]
 prev = sales[sales.index('id="previews"'):sales.index('id="problem"')]
 check(prev.count("<img") == 4 and sales.index('id="previews"') > sales.index('id="pp-buy-planner"'), "[sales] four preview stills, after the hero Buy")
 for n, sha, w, h, sheet in STILLS:
@@ -134,6 +145,19 @@ for n, sha, w, h, sheet in STILLS:
     t = tagm.group(0) if tagm else ""
     check(f.is_file() and hashlib.sha256(f.read_bytes()).hexdigest().startswith(sha), f"still {n} is the Video Producer file (sha256 {sha}...)")
     check(f'width="{w}" height="{h}"' in t and 'loading="lazy"' in t and re.search(r'alt="[^"]*%s sheet[^"]*sample numbers' % sheet, t) is not None, f"[sales] {n}: width/height, lazy, alt names the {sheet} sheet and says sample numbers")
+for n, w, h, sheet, cap in NEW_PREVIEWS:
+    f = DIR / "assets" / f"{n}.webp"
+    tagm = re.search(r'<img src="/paycheck-planner/assets/%s\.webp"[^>]*>' % n, prev)
+    t = tagm.group(0) if tagm else ""
+    check(f.is_file(), f"preview image {n} exists")
+    check(f'width="{w}" height="{h}"' in t and 'loading="lazy"' in t and re.search(r'alt="[^"]*%s[^"]*sample numbers' % sheet, t) is not None, f"[sales] {n}: width/height, lazy, alt names {sheet} and says sample numbers")
+    check(f'<figcaption class="pp-small">{cap}</figcaption>' in prev, f"[sales] {n}: caption is {cap!r}")
+for n, sha in PLUS_STILLS:
+    f = DIR / "assets" / f"paycheck-planner-{n}.webp"
+    check(f.is_file() and hashlib.sha256(f.read_bytes()).hexdigest().startswith(sha), f"Plus Bundle still {n} file is kept (sha256 {sha}...)")
+    check(f"paycheck-planner-{n}.webp" not in prev, f"[sales] Plus Bundle still {n} is no longer shown in #previews (P-4)")
+check(prev.index("still-1-paycheck-plan") < prev.index("still-2-bills") < prev.index("paycheck-planner-this-paycheck-phone") < prev.index("paycheck-planner-bill-calendar-month"),
+      "[sales] preview order: Paycheck Plan, Bills, This Paycheck (phone), Bill Calendar")
 
 # ---- Lost your files line and delivered page
 for n, h in (("sales", sales), ("bundle", bundle), ("delivered", delivered)):
@@ -202,7 +226,8 @@ if SITE:
     def built(p): return rd(SITE / p / "index.html")
     bs, bb, bm = built("paycheck-planner"), built("paycheck-planner/bundle"), built("paycheck-planner/sample")
     check(f'id="pp-buy-planner" href="{planner_url}"' in bs and f'id="pp-buy-bundle" href="{bundle_url}"' in bs, "[built sales] Buy hrefs equal the yml values")
-    check(f'id="pp-buy-bundle" href="{bundle_url}"' in bb and f'id="pp-buy-planner" href="{planner_url}"' in bm, "[built bundle, sample] Buy hrefs equal the yml values")
+    check(f'id="pp-buy-bundle" href="{bundle_url}"' in bb, "[built bundle] Buy href equals the yml value")
+    check('<a class="pp-btn" href="#signup">Send me the free sheet</a>' in bm and not re.search(r'<a [^>]*href="https://(buy|checkout)\.stripe\.com', bm), "[built sample] hero button is the free #signup anchor and the page has no Stripe Buy link (S-1)")
     check(not re.search(r'href="/[^"]*[?&]utm_', bs + bb + bm + built("paycheck-planner/delivered")), "[built] internal links carry no UTM")
     check(not re.search(r"drive\.google|docs\.google", built("paycheck-planner/delivered")), "[built delivered] no Drive or Docs link")
     sm = rd(SITE / "sitemap.xml")
