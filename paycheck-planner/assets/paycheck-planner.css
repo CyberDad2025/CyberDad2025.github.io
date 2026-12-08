@@ -151,7 +151,7 @@ body.pp .pp-price-note { color: var(--pp-ink); font-weight: 600; }
   body.pp .pp-lede { display: none; }
   /* CSS fix 1208: the rule above also hid the sample page hero intro on phones. Show it there only,
      so the sales and start phone heroes keep their current first screen. */
-  body.pp[data-pp-page="sample"] .pp-hero .pp-lede { display: block; }
+  body.pp[data-pp-page="sample"] .pp-hero .pp-lede { display: block; margin-top: .5rem; }
   .pp-hero .pp-shot { order: 2; }
   body.pp .pp-hero .pp-shot img { height: auto; max-height: none; width: 100%; }
   body.pp .pp-hero .pp-shot figcaption { margin-top: .15rem; font-size: .82rem; }
