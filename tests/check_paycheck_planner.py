@@ -276,6 +276,7 @@ DEMO_ARIA = (
     "A phone bill is added, and what is left on the second paycheck updates from $1,406.60 to $1,321.60. "
     "The second paycheck includes a $200 one-time column."
 )
+POSTER_ALT = "The Bills sheet: each bill with its amount, due day of the month, autopay and active settings, with made-up sample numbers."
 demo_mp4 = DIR / "assets" / "page-paycheck-planner-demo.mp4"
 demo_webp = DIR / "assets" / "page-paycheck-planner-demo-poster.webp"
 demo_png = DIR / "assets" / "page-paycheck-planner-demo-poster.png"
@@ -292,11 +293,11 @@ va, vi = (vm.group(1), vm.group(2)) if vm else ("", "")
 check(bool(vm) and 'id="pp-page-demo-video"' in va and "data-pp-video" in va, "[sales] demo video id and data-pp-video hook")
 check("autoplay" in va.split() and "muted" in va.split() and "loop" in va.split() and "playsinline" in va.split() and 'preload="none"' in va,
       "[sales] video attrs: autoplay muted loop playsinline preload=none")
-check('poster="/paycheck-planner/assets/page-paycheck-planner-demo-poster.webp"' in va, "[sales] poster is the webp")
+check('poster="/paycheck-planner/assets/page-paycheck-planner-demo-poster-light.webp"' in va, "[sales] poster is the light webp poster")
 check('data-src="/paycheck-planner/assets/page-paycheck-planner-demo.mp4"' in va and re.search(r"\ssrc=", va) is None, "[sales] MP4 is lazy (data-src, no src)")
 check('width="1920"' in va and 'height="1080"' in va, "[sales] video width and height are 1920x1080")
 check(f'aria-label="{DEMO_ARIA}"' in va, "[sales] aria-label describes the exact sheet and sample leftover change")
-check(f'alt="{DEMO_ARIA}"' in vi and "page-paycheck-planner-demo-poster.webp" in vi, "[sales] poster img fallback alt matches the aria-label")
+check(f'alt="{POSTER_ALT}"' in vi and 'src="/paycheck-planner/assets/page-paycheck-planner-demo-poster-light.webp"' in vi, "[sales] poster img fallback is the light poster and its alt describes the Bills sheet")
 check(html["sales"].index('id="pp-buy-planner"') < html["sales"].index("paycheck-planner-dashboard-600.webp") < html["sales"].index('id="pp-page-demo-video"') < html["sales"].index('id="previews"'),
       "[sales] demo video sits below the hero image and above the preview stills")
 check("IntersectionObserver" in js and "prefers-reduced-motion: reduce" in js, "planner JS lazy-loads video and honors reduced motion")
@@ -549,6 +550,31 @@ check(_lp.is_file() and _lp.stat().st_size < 120 * 1024, f"[start] light poster 
 check(re.search(r"\.pp-price \{[^}]*text-wrap: balance;", _css1208c) is not None
       and "customers only." in html["bundle"],
       "[bundle] .pp-price balances its lines (text-wrap: balance) and the words are unchanged")
+
+# ---------- poster follow-ups 1208: /start/ fallback img, sample numbers badge on the light poster, sales page poster ----------
+LIGHT_POSTER = "/paycheck-planner/assets/page-paycheck-planner-demo-poster-light.webp"
+for _label, _src in (("[start]", _start), ("[sales]", html["sales"])):
+    _vmf = re.search(r"(?s)<video\b([^>]*)>(.*?)</video>", _src)
+    _va, _vi = (_vmf.group(1), _vmf.group(2)) if _vmf else ("", "")
+    check(bool(_vmf) and f'poster="{LIGHT_POSTER}"' in _va and 'preload="none"' in _va
+          and 'data-src="/paycheck-planner/assets/page-paycheck-planner-demo.mp4"' in _va and re.search(r"\ssrc=", _va) is None,
+          f"{_label} demo video poster is the light poster, preload=none and lazy data-src kept")
+    check(f'<img src="{LIGHT_POSTER}"' in _vi and "page-paycheck-planner-demo-poster.webp" not in _vi,
+          f"{_label} video img fallback is the light poster (no dark poster left)")
+    check(f'alt="{POSTER_ALT}"' in _vi, f"{_label} video img fallback alt describes the Bills sheet poster")
+    check(f'aria-label="{DEMO_ARIA}"' in _va, f"{_label} video aria-label still describes the video loop (Settings, Paycheck Plan, phone bill)")
+try:
+    from PIL import Image as _Image
+    _light = _Image.open(_lp).convert("RGB")
+    _still2 = _Image.open(DIR / "assets" / "paycheck-planner-still-2-bills.webp").convert("RGB")
+    _lpix = list(_light.crop((1476, 24, 1828, 116)).get_flattened_data())
+    _badge_px = sum(1 for r, g, b in _lpix if g > 110 and b > 100 and r < 150 and g > r + 50)
+    # the still's badge is a teal pill reading "sample numbers" in the top right of its navy header band
+    _spix = list(_still2.crop((1344, 14, 1561, 63)).get_flattened_data())
+    _still_badge_px = sum(1 for r, g, b in _spix if g > 110 and b > 100 and r < 150 and g > r + 50)
+    check(_badge_px > 0.5 * _still_badge_px, f"light poster carries the teal sample numbers badge in its top right ({_badge_px} teal px vs {_still_badge_px} in still 2)")
+except ImportError:
+    print("skip light poster badge pixel check (PIL not installed)")
 
 if failed:
     print(f"FAILED {len(failed)} check(s); {len(flags)} placeholder flag(s)")

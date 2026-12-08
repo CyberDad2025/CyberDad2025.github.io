@@ -98,6 +98,10 @@ ALLOWED_PRICE_REMOVALS = {
     # and half-letter $7.99 stay. The holiday catalog drops that same A4 price.
     "journal/2027/index.html": Counter({"$9.99": 5}),
     "tests/check_journal_storefront.py": Counter({"$9.99": 2}),
+    # Poster follow-ups 1208: the /start/ demo video img fallback alt now describes the light Bills sheet
+    # poster instead of repeating the video loop text (its sample $1,406.60, $1,321.60 and $200 stay in the
+    # video aria-label). PRICE_RE reads $1,406.60 and $1,321.60 as $1.
+    "start/index.html": Counter({"$1": 2, "$200": 1}),
 }
 # The only buy.stripe.com change vs main is deleting the journal A4 payment link.
 JOURNAL_A4_LINK = "https://buy.stripe.com/14AfZg9yudqEfT74nZds409"
