@@ -493,6 +493,21 @@ check("/assets/paycheck-planner/money-reset-kit/" not in sitemap_src, "sitemap t
 cfg = (ROOT / "_config.yml").read_text(encoding="utf-8")
 check("money-reset-kit" not in cfg and "noindex-plain" not in cfg, "config has no kit noindex-plain defaults")
 
+# ---------- CSS fix 1208: bundle button label and sample hero intro on phones ----------
+bright_css = (DIR / "assets" / "paycheck-planner-bright.css").read_text(encoding="utf-8")
+base_css = (DIR / "assets" / "paycheck-planner.css").read_text(encoding="utf-8")
+check("html.pp-bright body.pp #pp-buy-bundle { color: var(--pp-navy) !important; }" in bright_css,
+      "bright CSS gives the white #pp-buy-bundle button the plum text color (no white on white)")
+check(contrast("#2d1048", "#ffffff") >= 4.5 and "--pp-navy: #2d1048;" in bright_css,
+      f"bundle button text #2d1048 on white is {contrast('#2d1048', '#ffffff'):.2f} (AA needs 4.5)")
+phone_block = re.search(r"@media \(max-width: 759px\) \{(.*?)\n\}", base_css, re.S)
+phone_css = phone_block.group(1) if phone_block else ""
+hide = phone_css.find("body.pp .pp-lede { display: none; }")
+show = phone_css.find('body.pp[data-pp-page="sample"] .pp-hero .pp-lede { display: block; }')
+check(hide != -1 and show > hide, "phone CSS shows the sample page hero intro again after the shared lede hide rule")
+check('data-pp-page="sample"' in (DIR / "sample" / "index.html").read_text(encoding="utf-8"),
+      "[sample] body carries data-pp-page=\"sample\" so the phone lede rule applies")
+
 if failed:
     print(f"FAILED {len(failed)} check(s); {len(flags)} placeholder flag(s)")
     sys.exit(1)

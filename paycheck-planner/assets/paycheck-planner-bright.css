@@ -52,6 +52,9 @@ html.pp-bright body.pp .pp-btn:hover, html.pp-bright body.pp .pp-btn:focus-visib
 html.pp-bright body.pp .pp-btn:active { transform: translateY(5px); box-shadow: 0 0 0 var(--pp-navy); }
 html.pp-bright body.pp .pp-btn-alt { background: #fff; color: var(--pp-navy) !important; }
 html.pp-bright body.pp .pp-btn-alt:hover, html.pp-bright body.pp .pp-btn-alt:focus-visible { background: var(--pp-yellow); }
+/* CSS fix 1208: paycheck-planner.css makes #pp-buy-bundle a white secondary button, but the bright
+   .pp-btn rule above sets white text, so the label vanished. Give it the plum alt button text color. */
+html.pp-bright body.pp #pp-buy-bundle { color: var(--pp-navy) !important; }
 html.pp-bright body.pp .pp-btn:focus-visible, .pp-bright a:focus-visible { outline: 4px solid var(--pp-navy); outline-offset: 3px; }
 .pp-bright .pp-cta-note { margin-top: .9rem; }
 
