@@ -520,6 +520,36 @@ check("body.pp.pp-has-sticky { scroll-padding-bottom: 5.5rem; }" in phone_css
       and "body.pp.pp-has-sticky [tabindex] { scroll-margin-bottom: 5.5rem; }" in phone_css,
       "phone CSS keeps anchor jumps and keyboard focus clear of the sticky buy bar")
 
+# ---------- CSS fix 1208c: sticky bar hides over the price note, light /start/ poster, bundle price wrap ----------
+_js1208c = JS.read_text(encoding="utf-8")
+_css1208c = CSS.read_text(encoding="utf-8")
+check("data-pp-price-note" in html["sales"] and html["sales"].count("data-pp-price-note") == 1
+      and 'data-pp-price-note>One-time USD price, US and Canada customers only.' in html["sales"],
+      "[sales] the One-time USD price note carries the data-pp-price-note hook (text unchanged)")
+check("[data-pp-price-note]" in _js1208c and "pp-sticky-hidden" in _js1208c and "classList.toggle('pp-sticky-hidden'" in _js1208c
+      and "setAttribute('aria-hidden', 'true')" in _js1208c and "removeAttribute('aria-hidden')" in _js1208c
+      and "'IntersectionObserver' in window" in _js1208c.split("// 1d.", 1)[1].split("// 1b.", 1)[0],
+      "JS toggles pp-sticky-hidden and aria-hidden on the sticky bar while the price note intersects (IntersectionObserver only)")
+_hid = _css1208c.split("pp-sticky-hidden:not([hidden]) {", 1)[1].split("}", 1)[0] if "pp-sticky-hidden:not([hidden]) {" in _css1208c else ""
+check(all(t in _hid for t in ("opacity: 0", "transform: translateY(100%)", "visibility: hidden", "pointer-events: none", "transition:")),
+      "CSS hides the sticky bar with opacity, transform, visibility and pointer-events none plus a short transition")
+check(_css1208c.index("pp-sticky-hidden:not([hidden]) {") > _css1208c.index("@media (max-width: 759px) {")
+      and "(prefers-reduced-motion: reduce)" in _css1208c.split("pp-sticky-hidden:not([hidden]) {", 1)[1]
+      and "transition: none" in _css1208c.split("pp-sticky-hidden:not([hidden]) {", 1)[1],
+      "sticky hide CSS is phone only and has a prefers-reduced-motion rule with no transition")
+check("pp-sticky-hidden" not in html["sales"], "[sales] HTML never ships the bar pre-hidden (no JS keeps the current behavior)")
+_start = (ROOT / "start" / "index.html").read_text(encoding="utf-8")
+_vm = re.search(r"(?s)<video\b([^>]*)>", _start)
+check(bool(_vm) and 'poster="/paycheck-planner/assets/page-paycheck-planner-demo-poster-light.webp"' in _vm.group(1)
+      and 'preload="none"' in _vm.group(1) and 'data-src="/paycheck-planner/assets/page-paycheck-planner-demo.mp4"' in _vm.group(1)
+      and re.search(r"\ssrc=", _vm.group(1)) is None,
+      "[start] demo video uses the light poster and keeps preload=none with a lazy data-src")
+_lp = DIR / "assets" / "page-paycheck-planner-demo-poster-light.webp"
+check(_lp.is_file() and _lp.stat().st_size < 120 * 1024, f"[start] light poster WebP exists and is under 120 KB ({_lp.stat().st_size if _lp.is_file() else 0} bytes)")
+check(re.search(r"\.pp-price \{[^}]*text-wrap: balance;", _css1208c) is not None
+      and "customers only." in html["bundle"],
+      "[bundle] .pp-price balances its lines (text-wrap: balance) and the words are unchanged")
+
 if failed:
     print(f"FAILED {len(failed)} check(s); {len(flags)} placeholder flag(s)")
     sys.exit(1)
