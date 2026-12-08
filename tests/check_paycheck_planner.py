@@ -503,7 +503,7 @@ check(contrast("#2d1048", "#ffffff") >= 4.5 and "--pp-navy: #2d1048;" in bright_
 phone_block = re.search(r"@media \(max-width: 759px\) \{(.*?)\n\}", base_css, re.S)
 phone_css = phone_block.group(1) if phone_block else ""
 hide = phone_css.find("body.pp .pp-lede { display: none; }")
-show = phone_css.find('body.pp[data-pp-page="sample"] .pp-hero .pp-lede { display: block; }')
+show = phone_css.find('body.pp[data-pp-page="sample"] .pp-hero .pp-lede { display: block; margin-top: .5rem; }')
 check(hide != -1 and show > hide, "phone CSS shows the sample page hero intro again after the shared lede hide rule")
 check('data-pp-page="sample"' in (DIR / "sample" / "index.html").read_text(encoding="utf-8"),
       "[sample] body carries data-pp-page=\"sample\" so the phone lede rule applies")
