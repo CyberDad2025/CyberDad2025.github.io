@@ -31,7 +31,7 @@ body.pp {
 .pp-hero { padding: 2.2rem 0 1.4rem; display: grid; gap: 1.6rem; grid-template-columns: 1fr; align-items: center; }
 .pp-hero h1 { font-size: clamp(2rem, 6vw, 3rem); line-height: 1.1; margin: 0 0 .6rem; color: var(--pp-navy); }
 .pp-lede { font-size: 1.2rem; color: var(--pp-ink); margin: 0 0 1rem; }
-.pp-price { margin: .4rem 0 .2rem; font-size: 1rem; color: var(--pp-muted); }
+.pp-price { margin: .4rem 0 .2rem; font-size: 1rem; color: var(--pp-muted); text-wrap: balance; }
 .pp-price strong { font-size: 2rem; color: var(--pp-navy); }
 .pp-price-note { margin: 0 0 1rem; color: var(--pp-muted); font-size: .95rem; }
 .pp-btn { display: inline-block; background: var(--pp-gold); color: var(--pp-navy) !important; text-decoration: none; font-weight: 800; padding: .85rem 1.4rem; border-radius: .55rem; min-height: 44px; border: 2px solid #c9961a; font-size: 1.02rem; cursor: pointer; }
@@ -178,6 +178,10 @@ body.pp .pp-price-note { color: var(--pp-ink); font-weight: 600; }
   .pp-sticky-text { margin: 0; display: flex; flex-direction: column; font-size: .88rem; line-height: 1.25; color: var(--pp-ink); }
   .pp-sticky-btn { padding: .6rem 1rem; white-space: nowrap; }
   body.pp.pp-has-sticky { padding-bottom: 5.5rem; }
+  /* CSS fix 1208c: the JS adds pp-sticky-hidden while the "One-time USD price" note is on screen, so the bar
+     does not cover it. Fade and slide down, then drop out of the tab order and the pointer path. */
+  body.pp .pp-sticky:not([hidden]) { transition: opacity .18s ease, transform .18s ease; }
+  body.pp .pp-sticky.pp-sticky-hidden:not([hidden]) { opacity: 0; transform: translateY(100%); visibility: hidden; pointer-events: none; transition: opacity .18s ease, transform .18s ease, visibility 0s linear .18s; }
   /* CSS fix 1208b: the fixed phone buy bar (about 74px plus its shadow) covers whatever sits at the
      bottom edge of the screen, such as the "One-time USD price" note under the Plus Bundle button.
      The end padding above keeps the page end clear. These scroll margins keep anchor jumps and
@@ -186,4 +190,7 @@ body.pp .pp-price-note { color: var(--pp-ink); font-weight: 600; }
   body.pp.pp-has-sticky a, body.pp.pp-has-sticky button, body.pp.pp-has-sticky input,
   body.pp.pp-has-sticky select, body.pp.pp-has-sticky textarea, body.pp.pp-has-sticky summary,
   body.pp.pp-has-sticky [tabindex] { scroll-margin-bottom: 5.5rem; }
+}
+@media (max-width: 759px) and (prefers-reduced-motion: reduce) {
+  body.pp .pp-sticky:not([hidden]), body.pp .pp-sticky.pp-sticky-hidden:not([hidden]) { transition: none; }
 }

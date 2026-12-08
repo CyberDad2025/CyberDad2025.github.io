@@ -82,6 +82,22 @@
     }
   } catch (err) {}
 
+  // 1d. Hide the sticky Buy bar while the "One-time USD price, US and Canada customers only" note ([data-pp-price-note], under the
+  // Plus Bundle button) is on screen, so the bar never covers it. The class pp-sticky-hidden fades the bar out (CSS, phones only) and
+  // aria-hidden is set while it is hidden. The bar shows again as soon as the note is off screen. No JS or no IntersectionObserver:
+  // nothing changes, the bar behaves as in 1c.
+  try {
+    var stickyBar2 = document.getElementById('pp-sticky');
+    var priceNote = document.querySelector('[data-pp-price-note]');
+    if (stickyBar2 && priceNote && 'IntersectionObserver' in window) {
+      new IntersectionObserver(function (entries) {
+        var noteOnScreen = entries[entries.length - 1].isIntersecting;
+        stickyBar2.classList.toggle('pp-sticky-hidden', noteOnScreen);
+        if (noteOnScreen) { stickyBar2.setAttribute('aria-hidden', 'true'); } else { stickyBar2.removeAttribute('aria-hidden'); }
+      }, { root: null, threshold: 0 }).observe(priceNote);
+    }
+  } catch (err) {}
+
   // 1b. Buy attribution (progressive enhancement). The href in the HTML stays the plain Payment Link. On click only:
   // (a) a window CAPTURE listener runs before the site-wide GA listener in _includes/ga4.html and stores an opaque random id in
   //     data-client-ref and calls gtag('set', { client_reference_id }) so the site-wide buy_click and begin_checkout events that follow in
