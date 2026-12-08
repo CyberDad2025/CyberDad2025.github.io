@@ -508,6 +508,18 @@ check(hide != -1 and show > hide, "phone CSS shows the sample page hero intro ag
 check('data-pp-page="sample"' in (DIR / "sample" / "index.html").read_text(encoding="utf-8"),
       "[sample] body carries data-pp-page=\"sample\" so the phone lede rule applies")
 
+# ---------- CSS fix 1208b: phone nav wraps, sticky buy bar scroll clearance ----------
+check(".pp-nav ul { flex-wrap: wrap; white-space: normal; font-size: .85rem; }" in phone_css
+      and "white-space: nowrap; font-size: .85rem" not in phone_css,
+      "phone CSS lets the planner nav wrap onto a second row (no nowrap horizontal scroll row)")
+check("overflow-x: auto" not in phone_css.split(".pp-nav {", 1)[1].split("}", 1)[0] if ".pp-nav {" in phone_css else False,
+      "phone CSS no longer clips the nav row with overflow-x auto")
+check("body.pp.pp-has-sticky { padding-bottom: 5.5rem; }" in phone_css,
+      "phone CSS reserves 5.5rem below the page while the sticky buy bar is shown (bar is about 74px)")
+check("body.pp.pp-has-sticky { scroll-padding-bottom: 5.5rem; }" in phone_css
+      and "body.pp.pp-has-sticky [tabindex] { scroll-margin-bottom: 5.5rem; }" in phone_css,
+      "phone CSS keeps anchor jumps and keyboard focus clear of the sticky buy bar")
+
 if failed:
     print(f"FAILED {len(failed)} check(s); {len(flags)} placeholder flag(s)")
     sys.exit(1)
