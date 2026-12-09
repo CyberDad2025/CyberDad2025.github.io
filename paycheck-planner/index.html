@@ -70,7 +70,7 @@ sitemap: true
   <section class="pp-hero" aria-labelledby="product-title">
     <div class="pp-hero-copy">
       <h1 id="product-title">Know which bills your next paycheck covers.</h1>
-      <p class="pp-lede">See your next paycheck, the bills it pays and what is left after, all in one view (sample numbers shown). Type your paychecks and bills once, and you'll know what each check has to pay and whether you can afford the next thing on your list before you buy it.</p>
+      <p class="pp-lede">Your monthly numbers look fine. So why is there a week every month where you are watching the bank app? Because bills care about dates, not monthly totals. The Paycheck Planner shows your next paycheck, the bills it pays and what is left after, all in one view (sample numbers shown).</p>
       <ul class="pp-stack" id="pp-value-stack" aria-label="What you get">
         <li><strong>See what is left after bills</strong> on every paycheck.</li>
         <li><strong>Catch a short check weeks ahead.</strong> A red SHORT flag tells you which check will not stretch.</li>
@@ -79,12 +79,16 @@ sitemap: true
         <li><strong>One payment, no subscription.</strong> Nothing links to your bank.</li>
       </ul>
       <p class="pp-small">Works on your phone and your computer. On a phone, use the free Google Sheets app. On a computer, use Google Sheets or Excel.</p>
-      <p class="pp-urgency" id="pp-urgency">Set it up before your next payday. Start 2027 knowing which bills each check covers.</p>
+      <p class="pp-urgency" id="pp-urgency">Set it up in a few minutes, before your next payday. Start 2027 knowing which bills each check covers.</p>
       <p class="pp-deadline" id="pp-deadline"><strong>Launch price ends December 31, 2026.</strong> On January 1, 2027, the price goes from $14.99 to $19.99.</p>
       <div id="checkout">
         <a class="pp-btn" id="pp-buy-planner" href="{{ pp.stripe_url_planner }}" data-list-id="paycheck-planner" data-product="Paycheck Planner" data-price="{{ pp.price_planner }}" data-pp-ref="planner">Get the Paycheck Planner, $14.99</a>
       </div>
       <p class="pp-small pp-checkout-line" id="pp-checkout-line">Checkout asks for your email and card details.</p>
+      <div class="pp-objection" id="pp-objection">
+        <p>Do I need Excel? No. It works in Google Sheets with a free Google account, and in Excel. Both versions are included.</p>
+        <p>Does it connect to my bank? No. Nothing is linked and no login is shared. You type your numbers, so they stay private.</p>
+      </div>
       <p class="pp-refund-line" id="pp-refund-line">You may request a full refund for any reason within 7 days of your purchase date. <a href="/paycheck-planner/refund/">See the refund policy</a>.</p>
       <p class="pp-price-note">$14.99 launch price through December 31, 2026, then $19.99. Prices in USD. Google Sheets and Excel. Instant download. US and Canada customers only. Nothing is shipped.</p>
       <ul class="pp-trust" id="pp-trust" aria-label="Why you can buy with confidence">
@@ -107,6 +111,17 @@ sitemap: true
       </ol>
       <p>Sample numbers are already filled in, so you can see how it works before you type anything.</p>
     </div>
+  </section>
+  <section class="pp-section" id="who" aria-labelledby="who-title">
+    <h2 id="who-title">Who it is for</h2>
+    <figure class="pp-photo pp-photo-side" id="pp-photo-reading"><img src="/paycheck-planner/assets/pp-photo-reading-400.webp" width="400" height="600" loading="lazy" decoding="async" alt=""></figure>
+    <ul class="pp-list">
+      <li>You get paid every 2 weeks, weekly, twice a month or monthly</li>
+      <li>You know roughly what you make and what you owe, but not which check pays what</li>
+      <li>You want a clear answer before you say yes to a purchase</li>
+      <li>You would rather spend a few minutes once than check the bank app every day</li>
+    </ul>
+    <p>Not a fit if you want bank syncing or an app. This is a private spreadsheet. Your numbers stay in your own Google account or on your own computer.</p>
   </section>
   <figure class="pp-photo pp-photo-wide" id="pp-photo-kitchen"><img src="/paycheck-planner/assets/pp-photo-kitchen-coffee-960.webp" width="960" height="640" loading="lazy" decoding="async" alt=""></figure>
   <section class="pp-section" id="pp-page-demo" aria-labelledby="pp-demo-title">
@@ -251,17 +266,6 @@ sitemap: true
     </section>
 {% endcomment %}
   {% include paycheck-planner-signup.html %}
-  <section class="pp-section" id="who" aria-labelledby="who-title">
-    <h2 id="who-title">Who it is for</h2>
-    <figure class="pp-photo pp-photo-side" id="pp-photo-reading"><img src="/paycheck-planner/assets/pp-photo-reading-400.webp" width="400" height="600" loading="lazy" decoding="async" alt=""></figure>
-    <ul class="pp-list">
-      <li>You get paid every 2 weeks, weekly, twice a month or monthly</li>
-      <li>You know roughly what you make and what you owe, but not which check pays what</li>
-      <li>You want a clear answer before you say yes to a purchase</li>
-      <li>You would rather spend a few minutes once than check the bank app every day</li>
-    </ul>
-    <p>Not a fit if you want bank syncing or an app. This is a private spreadsheet. Your numbers stay in your own Google account or on your own computer.</p>
-  </section>
   <section class="pp-section" id="sample" aria-labelledby="sample-title">
     <div class="pp-card">
       <h2 id="sample-title">Try it free for one month.</h2>

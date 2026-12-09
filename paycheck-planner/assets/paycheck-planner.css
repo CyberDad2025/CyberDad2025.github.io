@@ -163,6 +163,8 @@ body.pp .pp-price-note { color: var(--pp-ink); font-weight: 600; }
   body.pp #checkout { order: 4; }
   body.pp #checkout .pp-btn, body.pp .pp-cta-mid .pp-btn { display: block; text-align: center; }
   body.pp #pp-checkout-line { order: 5; margin: .15rem 0 0; }
+  /* Ad lessons 1209: the new objection block sits directly under the checkout line on phones (flex order). */
+  body.pp #pp-objection { order: 5; margin: .3rem 0 0; }
   .pp-refund-line { order: 6; margin: 0; font-size: .8rem; line-height: 1.25; }
   body.pp .pp-price-note { order: 7; margin: 0; font-size: .78rem; line-height: 1.28; }
   .pp-how { order: 8; padding: 0; }
@@ -194,3 +196,4 @@ body.pp .pp-price-note { color: var(--pp-ink); font-weight: 600; }
 @media (max-width: 759px) and (prefers-reduced-motion: reduce) {
   body.pp .pp-sticky:not([hidden]), body.pp .pp-sticky.pp-sticky-hidden:not([hidden]) { transition: none; }
 }
+.pp-objection p { margin: .35rem 0 0; }
