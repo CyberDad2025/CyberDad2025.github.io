@@ -157,7 +157,7 @@ body.pp .pp-price-note { color: var(--pp-ink); font-weight: 600; }
   body.pp[data-pp-page="sample"] .pp-hero .pp-lede { display: block; margin-top: .5rem; }
   /* Ad lessons mobile hook 1209: on phones the sales page shows only the first sentence of the gated lede
      (span.pp-lede-first); the rest (span.pp-lede-rest) stays hidden. The lede text itself is unchanged. */
-  body.pp[data-pp-page="sales"] .pp-hero .pp-lede { display: block; order: 1; margin: .1rem 0 0; font-size: 1rem; line-height: 1.4; }
+  body.pp[data-pp-page="sales"] .pp-hero .pp-lede { display: block; order: 1; margin: .1rem 0 0; font-size: 1rem; line-height: 1.4; align-self: stretch; }
   body.pp[data-pp-page="sales"] .pp-hero .pp-lede > .pp-lede-rest { display: none; }
   .pp-hero .pp-shot { order: 2; }
   body.pp .pp-hero .pp-shot img { height: auto; max-height: none; width: 100%; }
