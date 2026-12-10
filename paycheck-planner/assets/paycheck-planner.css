@@ -201,3 +201,7 @@ body.pp .pp-price-note { color: var(--pp-ink); font-weight: 600; }
   body.pp .pp-sticky:not([hidden]), body.pp .pp-sticky.pp-sticky-hidden:not([hidden]) { transition: none; }
 }
 .pp-objection p { margin: .35rem 0 0; }
+.pp-hero-planner { display: none; }
+@media (max-width: 759px) {
+  body.pp[data-pp-page="sample"] .pp-hero-planner { display: block; margin: .65rem 0 0; }
+}
