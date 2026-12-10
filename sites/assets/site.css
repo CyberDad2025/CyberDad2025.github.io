@@ -128,3 +128,20 @@ details p{margin:0 0 1rem;color:var(--mut)}
 .ticks-dark{color:var(--ink);margin:.4rem 0 1rem}
 /* P59 v2: Site Care is a text link, not a second button (44px tap target) */
 .care-link{display:inline-flex;align-items:center;min-height:44px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+/* Before and after: what we changed and why */
+.ba-why{margin-top:1.4rem;background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:1.4rem 1.2rem;box-shadow:0 10px 30px rgba(15,59,56,.07)}
+.ba-why h3{margin:0 0 1rem;font-size:clamp(1.25rem,3.4vw,1.6rem);line-height:1.2;letter-spacing:-.01em;color:var(--brand-d)}
+.ba-why-list{list-style:none;margin:0;padding:0;display:grid;gap:.8rem;counter-reset:w}
+.ba-why-list li{counter-increment:w;position:relative;background:#eef5f3;border-radius:10px;padding:.9rem 1rem .9rem 3.4rem}
+.ba-why-list li::before{content:counter(w);position:absolute;left:1rem;top:.95rem;width:1.7rem;height:1.7rem;border-radius:50%;background:var(--brand);color:#fff;font-weight:800;font-size:.9rem;display:grid;place-items:center}
+.ba-why-k{display:block;margin-bottom:.15rem;font-size:.8rem;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--brand-d)}
+.ba-why-foot{display:grid;gap:1rem;margin-top:1.2rem;padding-top:1.1rem;border-top:1px solid var(--line)}
+.ba-why-not{margin:0;color:var(--mut)}
+.ba-why-foot .btn{width:100%;padding-left:.8rem;padding-right:.8rem}
+@media (min-width:760px){
+ .ba-why{padding:1.8rem 1.8rem 1.6rem}
+ .ba-why-list{grid-template-columns:repeat(3,1fr);gap:1rem}
+ .ba-why-list li{padding:1rem 1.1rem 1rem 3.5rem}
+ .ba-why-foot{grid-template-columns:1fr auto;align-items:center;gap:1.5rem}
+ .ba-why-foot .btn{width:auto;padding-left:1.4rem;padding-right:1.4rem;white-space:nowrap}
+}
