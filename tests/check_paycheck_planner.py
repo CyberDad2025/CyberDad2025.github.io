@@ -77,6 +77,8 @@ BANNED = {
 ALLOWED_FAMILY_PRODUCT_NAMES = (
     "Paycheck Planner + Family of Four Weekly Budget Bundle",
     "Family of Four Weekly Budget",
+    # Watchdog and Proofreader fix on PR #1149: refund page h1, <title> and og:title.
+    "Paycheck Planner and Family of Four refund policy",
 )
 
 
