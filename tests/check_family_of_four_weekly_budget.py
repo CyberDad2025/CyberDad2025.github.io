@@ -32,9 +32,27 @@ FORM_ID = "205748408329176553"
 GONE_TOKENS = ["STRIPE_LINK_PENDING", "STRIPE_BUNDLE_LINK_PENDING", "BUNDLE_PRICE_PENDING",
                 "[PENDING", "PENDING RUEL", "PLACEHOLDER", "mailerlite-form-placeholder", "id=\"fq-email\"",
                 "DRAFT FOR REVIEW", "delivery method to be confirmed"]
-REFUND_LINE = ("Full refund within 7 days of purchase. Email "
-               '<a href="mailto:ruel@getcyberdadkit.com">ruel@getcyberdadkit.com</a> '
-               "with the email you used at checkout.")
+REFUND_POLICY_LINK = ' <a href="/paycheck-planner/refund/">See the refund policy</a>.'
+REFUND_A = ("Family of Four Weekly Budget is a digital product. You may request a full refund for any reason "
+            "within 7 days of your purchase date. Email "
+            '<a href="mailto:ruel@getcyberdadkit.com">ruel@getcyberdadkit.com</a> '
+            "with the email address used for purchase and your order reference. Never send card details. "
+            "Refunds are returned to the original payment method. No physical return is required. "
+            "This policy applies only to Family of Four Weekly Budget and does not limit your statutory rights.")
+REFUND_B = ("Paycheck Planner + Family of Four Weekly Budget Bundle is a digital product. You may request a full "
+            "refund for any reason within 7 days of your purchase date. Email "
+            '<a href="mailto:ruel@getcyberdadkit.com">ruel@getcyberdadkit.com</a> '
+            "with the email address used for purchase and your order reference. Never send card details. "
+            "Refunds are returned to the original payment method. No physical return is required. "
+            "This policy applies only to Paycheck Planner + Family of Four Weekly Budget Bundle and does not limit "
+            "your statutory rights.")
+REFUND_C = "Requests made more than 7 days after purchase are reviewed case by case."
+OLD_REFUND_LINE = ("Full refund within 7 days of purchase. Email "
+                   '<a href="mailto:ruel@getcyberdadkit.com">ruel@getcyberdadkit.com</a> '
+                   "with the email you used at checkout.")
+# Paragraph A with the refund policy link, used in the hero and the FAQ "Refunds?" (M-S70 draft).
+REFUND_LINE = REFUND_A + REFUND_POLICY_LINK
+FOOTER_REFUND_PLANNER = '<a href="/paycheck-planner/refund/">Refund</a>'
 DELIVERY_LINE = "Instant access after payment: your download links appear on the confirmation page."
 OLD_DELIVERY_LINE = "After payment, your files are emailed to the address you used at checkout."
 WHO_CAN_BUY = "It is available to customers located in the United States and Canada."
@@ -172,10 +190,17 @@ def main() -> int:
           "page loads its own sign_up script only; GA tag still comes from the layout include")
     check(PDF.is_file() and hashlib.sha256(PDF.read_bytes()).hexdigest() == PDF_SHA,
           "Week 1 sample PDF is at /assets/samples/family-of-four-week1-sample.pdf with the expected sha256")
-    check(src.count(REFUND_LINE) == 2, "hero and FAQ both carry the live refund line (no policy link)")
+    check(f'<p class="refund">{REFUND_LINE}</p>' in src, "hero carries refund paragraph A with the /paycheck-planner/refund/ link")
+    check(f'<details><summary>Refunds?</summary><p>{REFUND_LINE}</p><p>{REFUND_B}</p><p>{REFUND_C}</p></details>' in src,
+          "FAQ Refunds? carries A (with link), then B, then C")
+    check(f'<p class="small">{REFUND_B}</p>' in src, "$17.99 bundle section carries refund paragraph B")
+    check(OLD_REFUND_LINE not in src, "old short refund line is gone")
+    check(front_matter(src).get("cd_footer") == "true"
+          and front_matter(src).get("cd_footer_include") == "paycheck-planner-footer.html",
+          "page uses the layout's page-level footer override with the planner footer")
     check(DELIVERY_LINE in src, "delivery line says download links appear on the confirmation page")
     check(OLD_DELIVERY_LINE not in src, "emailed-files delivery line is gone")
-    check("/refund-policy/" not in src and "See the refund policy" not in src, "page does not link to /refund-policy/")
+    check("/refund-policy/" not in src, "page source does not link to /refund-policy/")
     check(f"<p>{WHO_CAN_BUY}</p>" in src, "Who can buy it FAQ is US and Canada")
     check(BANNER_LINE in src, "top banner says available to customers located in the United States and Canada")
     check(HERO_US_CANADA in src, "US and Canada customers only sits directly under the $4.99 price line")
@@ -231,12 +256,17 @@ def main() -> int:
         check(BUY_HREF in html and BUNDLE_HREF in html, "built page carries both Payment Link hrefs")
         for t in GONE_TOKENS:
             check(t not in html, f"built page has no {t} token")
-        check(html.count(REFUND_LINE) == 2, "built page has the refund line twice")
+        check(html.count(REFUND_LINE) == 2, "built page has refund paragraph A with its link twice (hero and FAQ)")
         check(DELIVERY_LINE in html and WHO_CAN_BUY in html, "built page has the delivery line and US-and-Canada FAQ")
         check('<p class="small">US and Canada customers only.</p>' in html, "built page has US and Canada customers only under the bundle price")
         # The site footer (sitewide, unchanged) still has a Refund link to /refund-policy/. The page body must not.
         body = html.split("<div class=\"fwb\">", 1)[-1].split('<footer', 1)[0]
-        check("/refund-policy/" not in body and "See the refund policy" not in body and "See the refund policy" not in html, "page body has no /refund-policy/ link (site footer is unchanged)")
+        check("/refund-policy/" not in body, "page body has no /refund-policy/ link")
+        footers = re.findall(r'<footer class="cd-site-footer".*?</footer>', html, re.S)
+        check(len(footers) == 1, f"built page has exactly one site footer ({len(footers)})")
+        foot = footers[0] if footers else ""
+        check(FOOTER_REFUND_PLANNER in foot and "/refund-policy/" not in foot,
+              "footer Refund link on this page points at /paycheck-planner/refund/, not /refund-policy/")
         check(OLD_DELIVERY_LINE not in html, "built page no longer has the emailed-files delivery line")
         check(html.count(f'data-form="{FORM_SLUG}"') == 1 and html.count('class="ml-embedded"') == 1,
               "built page has exactly one JFGPpm MailerLite box")
