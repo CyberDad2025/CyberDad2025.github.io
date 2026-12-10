@@ -71,6 +71,19 @@ BANNED = {
     "shield kit": r"shield kit",
     "other tracker": r"\b(?:fbq|facebook pixel|hotjar|clarity\.ms|tiktok pixel|ttq|pinterest tag|linkedin insight|segment\.com|mixpanel|plausible)\b",
 }
+
+# PR #1149 Family of Four refund wording, Dec 10 2026: these exact product names may contain "Family".
+# They are removed before the "family or child details" scan; any other family or child wording still fails.
+ALLOWED_FAMILY_PRODUCT_NAMES = (
+    "Paycheck Planner + Family of Four Weekly Budget Bundle",
+    "Family of Four Weekly Budget",
+)
+
+
+def strip_allowed_family_product_names(text: str) -> str:
+    for phrase in ALLOWED_FAMILY_PRODUCT_NAMES:
+        text = text.replace(phrase, " ")
+    return text
 # Text and background pairs used by paycheck-planner.css (WCAG AA needs 4.5 for normal text).
 CONTRAST_PAIRS = [
     ("#1d2939", "#fffdf8"), ("#475467", "#fffdf8"), ("#475467", "#f8f2e4"), ("#14304f", "#fffdf8"), ("#14304f", "#f8f2e4"),
@@ -155,7 +168,10 @@ for name, text in html.items():
     label = f"[{name}]"
     seen = visible_text(text)
     for what, rx in BANNED.items():
-        hit = re.search(rx, text if what in ("em or en dash", "guarantee", "other tracker") else seen, re.I)
+        target = text if what in ("em or en dash", "guarantee", "other tracker") else seen
+        if what == "family or child details":
+            target = strip_allowed_family_product_names(target)
+        hit = re.search(rx, target, re.I)
         check(hit is None, f"{label} no {what}" + (f" (found {hit.group(0)!r})" if hit else ""))
     check("DRAFT" not in text, f"{label} has no DRAFT copy marker")
     for phrase in FORBIDDEN_PHRASES:
@@ -438,6 +454,9 @@ try:
         "holiday/index.html",
         "shop/index.html",
         "scripts/pinterest_traffic_blitz.py",
+        # PR #1149 Family of Four refund wording, Dec 10 2026
+        "family-of-four-weekly-budget/index.html",
+        "tests/check_family_of_four_weekly_budget.py",
     }
     # Product files only. A later PR that edits this test, or the shared
     # homepage, must not retrigger the paycheck-only allowlist.
