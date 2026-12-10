@@ -37,7 +37,10 @@ REFUND_LINE = ("Full refund within 7 days of purchase. Email "
                "with the email you used at checkout.")
 DELIVERY_LINE = "Instant access after payment: your download links appear on the confirmation page."
 OLD_DELIVERY_LINE = "After payment, your files are emailed to the address you used at checkout."
-WHO_CAN_BUY = "Customers located in the United States and Canada."
+WHO_CAN_BUY = "It is available to customers located in the United States and Canada."
+BANNER_LINE = '<div class="banner"><p><strong>Available to customers located in the United States and Canada.</strong> Digital download only; nothing is shipped. PDF for US Letter paper.</p></div>'
+HERO_US_CANADA = '<p class="price"><strong>$4.99</strong> one payment. No subscription.</p>\n<p class="small">US and Canada customers only.</p>'
+META_US_CANADA = "Digital download, US and Canada customers only."
 EMAIL = "ruel@getcyberdadkit.com"
 SIGN_UP = "send('sign_up', { method: 'mailerlite_embed', content_id: 'fof-week1-sample', transport_type: 'beacon' })"
 failed: list[str] = []
@@ -174,6 +177,9 @@ def main() -> int:
     check(OLD_DELIVERY_LINE not in src, "emailed-files delivery line is gone")
     check("/refund-policy/" not in src and "See the refund policy" not in src, "page does not link to /refund-policy/")
     check(f"<p>{WHO_CAN_BUY}</p>" in src, "Who can buy it FAQ is US and Canada")
+    check(BANNER_LINE in src, "top banner says available to customers located in the United States and Canada")
+    check(HERO_US_CANADA in src, "US and Canada customers only sits directly under the $4.99 price line")
+    check(META_US_CANADA in front_matter(src).get("description", ""), "meta description says US and Canada customers only")
     other_ruel = [m.group(0) for m in re.finditer(r".{0,40}ruel.{0,40}", src, re.I) if EMAIL not in m.group(0).lower()]
     check(not other_ruel, "no Ruel or RUEL text except the support email " + (str(other_ruel[:3]) if other_ruel else ""))
     check(f'id="fq-buy" href="{BUY_HREF}"' in src, "Buy href is the exact $4.99 Payment Link")
