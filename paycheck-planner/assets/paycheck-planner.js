@@ -73,6 +73,8 @@
   try {
     var stickyBar = document.getElementById('pp-sticky');
     var heroBuy = document.getElementById('pp-buy-planner');
+    var admatchBuy = document.getElementById('pp-buy-planner-admatch');
+    if (admatchBuy && admatchBuy.getClientRects().length) heroBuy = admatchBuy;
     if (stickyBar && heroBuy && 'IntersectionObserver' in window) {
       new IntersectionObserver(function (entries) {
         var show = entries[0].intersectionRatio < 0.99;

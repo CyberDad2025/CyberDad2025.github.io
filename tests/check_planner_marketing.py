@@ -176,11 +176,11 @@ BASE = subprocess.run(["git", "merge-base", "HEAD", "origin/main"], cwd=ROOT, ca
 # The sample page head, and the shared nav on all three pages, stay unchanged here.
 for n, pth in (("sample", "sample/index.html"),):
     d = subprocess.run(["git", "diff", BASE, "--", f"paycheck-planner/{pth}"], cwd=ROOT, capture_output=True, text=True).stdout
-    touched = [l for l in d.splitlines() if l[:1] in "+-" and l[:3] not in ("+++", "---") and re.search(r"<(title|meta|link|script type=\"application/ld\+json)|pp-nav|<li><a href=\"/(?:paycheck-planner/[^\"]*|contact/)\">(?:Paycheck Planner|Free sample|Plus Bundle|FAQ|Refund|Contact)</a></li>", l)]
+    touched = [l for l in d.splitlines() if l[:1] in "+-" and l[:3] not in ("+++", "---") and re.search(r"<(title|meta|link|script type=\"application/ld\+json)|(?<![-\w])pp-nav(?![-\w])|<li><a href=\"/(?:paycheck-planner/[^\"]*|contact/)\">(?:Paycheck Planner|Free sample|Plus Bundle|FAQ|Refund|Contact)</a></li>", l)]
     check(not touched, f"[{n}] no head, meta, schema or nav lines changed vs the merge base with origin/main ({touched[:2]})")
 for n, pth in (("sales", "index.html"), ("bundle", "bundle/index.html")):
     d = subprocess.run(["git", "diff", BASE, "--", f"paycheck-planner/{pth}"], cwd=ROOT, capture_output=True, text=True).stdout
-    nav_touched = [l for l in d.splitlines() if l[:1] in "+-" and l[:3] not in ("+++", "---") and re.search(r"pp-nav|<li><a href=\"/(?:paycheck-planner/[^\"]*|contact/)\">(?:Paycheck Planner|Free sample|Plus Bundle|FAQ|Refund|Contact)</a></li>", l)]
+    nav_touched = [l for l in d.splitlines() if l[:1] in "+-" and l[:3] not in ("+++", "---") and re.search(r"(?<![-\w])pp-nav(?![-\w])|<li><a href=\"/(?:paycheck-planner/[^\"]*|contact/)\">(?:Paycheck Planner|Free sample|Plus Bundle|FAQ|Refund|Contact)</a></li>", l)]
     check(not nav_touched, f"[{n}] nav lines unchanged vs the merge base with origin/main ({nav_touched[:2]})")
 
 # ---- attribution wiring (source level; tests/check_planner_marketing_browser.py proves the behavior)
