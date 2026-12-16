@@ -47,6 +47,15 @@ sitemap: true
 <meta name="theme-color" content="#2d1048">
 <link rel="stylesheet" href="/paycheck-planner/assets/paycheck-planner.css">
 <link rel="stylesheet" href="/paycheck-planner/assets/paycheck-planner-bright.css">
+<style>
+.pp-admatch { display: none; }
+@media (max-width: 759px) {
+  html.pp-bright body.pp .pp-admatch { display: block; background: var(--pp-warm-2); border: 2px solid var(--pp-navy); border-radius: 1rem; box-shadow: 3px 3px 0 var(--pp-coral); margin: .3rem 0 0; padding: .55rem .6rem .75rem; text-align: center; }
+  html.pp-bright body.pp .pp-admatch-label { display: inline-block; margin: 0 0 .35rem; background: var(--pp-yellow); color: var(--pp-navy); border: 2px solid var(--pp-navy); border-radius: 999px; font-weight: 800; font-size: .78rem; padding: .1rem .6rem; }
+  html.pp-bright body.pp .pp-admatch-example { margin: 0 0 .55rem; color: var(--pp-navy); font-weight: 800; font-size: 1.12rem; line-height: 1.35; }
+  html.pp-bright body.pp .pp-admatch .pp-btn { display: block; width: 100%; min-height: 56px; font-size: 1.08rem; padding: .7rem .5rem; }
+}
+</style>
 {% include ga4.html %}
 </head>
 <body class="pp" data-pp-page="sales">
@@ -67,6 +76,11 @@ sitemap: true
   </div>
 </header>
 <main id="main" class="pp-main">
+  <div class="pp-admatch" id="pp-admatch" role="region" aria-label="Sample numbers">
+    <p class="pp-admatch-label">Sample numbers</p>
+    <p class="pp-admatch-example">Bills: $2,250.39 a month<br>Pay: $2,150 every 2 weeks</p>
+    <a class="pp-btn" id="pp-buy-planner-admatch" href="{{ pp.stripe_url_planner }}" data-list-id="paycheck-planner-admatch" data-product="Paycheck Planner" data-price="{{ pp.price_planner }}" data-pp-ref="planner">Get the Paycheck Planner, $14.99</a>
+  </div>
   <section class="pp-hero" aria-labelledby="product-title">
     <div class="pp-hero-copy">
       <h1 id="product-title">Know which bills your next paycheck covers.</h1>
