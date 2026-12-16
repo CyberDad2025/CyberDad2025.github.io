@@ -207,7 +207,9 @@ with sync_playwright() as p:
     STATE = """() => {
       const v = document.getElementById('pp-page-demo-video');
       const hero = document.querySelector('.pp-hero img');
-      const buy = document.getElementById('pp-buy-planner');
+      // Phone first-screen fix 1216: on phones the Buy above the fold is the new first-screen button; fall back to the hero button when it is hidden (desktop) or absent.
+      let buy = document.getElementById('pp-buy-planner-admatch');
+      if (!buy || !buy.getClientRects().length) buy = document.getElementById('pp-buy-planner');
       const nfa = Array.from(document.querySelectorAll('p, dd')).some(el => /not financial, tax or legal advice/i.test(el.textContent || ''));
       const foot = Array.from(document.querySelectorAll('p')).some(el => /budgeting tool, not financial advice/i.test(el.textContent || ''));
       if (!v || !hero || !buy) return {missing: true};

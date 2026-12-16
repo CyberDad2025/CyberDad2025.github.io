@@ -462,7 +462,23 @@ def checkout_drift() -> tuple[list[str], list[str], list[str]]:
             # Sales-page demo aria-label already has $1,406.60, $1,321.60 and $200;
             # PRICE_RE also matches $1 from $1,406.60. Allow tokens already on origin/main.
             planner_prices = planner_prices | set(PRICE_RE.findall(old_raw or ""))
-            if set(PRICE_RE.findall(new)) - planner_prices:
+            scan = new
+            if name == "paycheck-planner/index.html":
+                # Phone first-screen fix 1216: allow exactly the new sample figures ($2,250.39 and $2,150, once each,
+                # on the one approved line) and exactly one added "Get the Paycheck Planner, $14.99" label on the new
+                # button. Anything else, including extra copies or changed figures, stays in the scan and is checked as before.
+                sample_line = '<p class="pp-admatch-example">Bills: $2,250.39 a month<br>Pay: $2,150 every 2 weeks</p>'
+                label = "Get the Paycheck Planner, $14.99"
+                if scan.count(sample_line) == 1 and scan.count("$2,250.39") == 1 and scan.count("$2,150") == 1:
+                    scan = scan.replace(sample_line, "", 1)
+                new_button = re.compile(r'<a [^>]*id="pp-buy-planner-admatch"[^>]*>' + re.escape(label) + r'</a>')
+                if scan.count('id="pp-buy-planner-admatch"') == 1:
+                    if len(new_button.findall(scan)) == 1 and new.count(label) == (old_raw or "").count(label) + 1:
+                        scan = new_button.sub("<a></a>", scan, count=1)
+                    else:
+                        # The new button is missing its exact label, or the label was added more than once.
+                        price_bad.append(name + " (phone first-screen button label)")
+            if set(PRICE_RE.findall(scan)) - planner_prices:
                 price_bad.append(name)
             if name != "paycheck-planner/sample/index.html" and FORM_RE.findall(new):
                 form_bad.append(name)
