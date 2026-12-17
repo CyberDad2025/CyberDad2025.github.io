@@ -128,3 +128,8 @@ details p{margin:0 0 1rem;color:var(--mut)}
 .ticks-dark{color:var(--ink);margin:.4rem 0 1rem}
 /* P59 v2: Site Care is a text link, not a second button (44px tap target) */
 .care-link{display:inline-flex;align-items:center;min-height:44px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+
+/* Check-Up FAQ: list of what the report checks */
+#faq-checkup .faq-checks{margin:-.4rem 0 1rem;padding-left:1.4rem;color:var(--mut)}
+#faq-checkup .faq-checks li{margin:.25rem 0;padding-left:.2rem}
+#faq-checkup .faq-checks li::marker{font-weight:700;color:var(--brand)}
