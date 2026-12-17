@@ -205,3 +205,4 @@ body.pp .pp-price-note { color: var(--pp-ink); font-weight: 600; }
 @media (max-width: 759px) {
   body.pp[data-pp-page="sample"] .pp-hero-planner { display: block; margin: .65rem 0 0; }
 }
+.pp-hero-planner-price { display: block; margin: .4rem 0 0; font-size: .92rem; color: var(--pp-muted); }
