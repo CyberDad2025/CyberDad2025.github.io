@@ -464,16 +464,24 @@ def checkout_drift() -> tuple[list[str], list[str], list[str]]:
             planner_prices = planner_prices | set(PRICE_RE.findall(old_raw or ""))
             scan = new
             if name == "paycheck-planner/index.html":
-                # Phone first-screen fix 1216: allow exactly the new sample figures ($2,250.39 and $2,150, once each,
-                # on the one approved line) and exactly one added "Get the Paycheck Planner, $14.99" label on the new
-                # button. Anything else, including extra copies or changed figures, stays in the scan and is checked as before.
-                sample_line = '<p class="pp-admatch-example">Bills: $2,250.39 a month<br>Pay: $2,150 every 2 weeks</p>'
+                # Post-Promote phone fixes 1217 (replaces the 1216 sample line): allow exactly the approved sample line
+                # ("Check amount: $2,150.00" and "Bills total: $1,479.99", once each, on the one approved line), the
+                # approved delivery line and the approved free mini sheet link (#sample), and the one
+                # "Get the Paycheck Planner, $14.99" label on the phone first-screen button (already on origin/main).
+                # Anything else, including extra copies or changed figures, stays in the scan and is checked as before.
+                sample_line = '<p class="pp-admatch-example">Check amount: $2,150.00<br>Bills total: $1,479.99</p>'
+                delivery_line = '<p class="pp-admatch-delivery">After paying: Google Sheets copy link and Excel file. Open on a phone in the free Google Sheets app.</p>'
+                mini_link = '<p class="pp-admatch-mini"><a href="#sample">Get the free one-month mini sheet</a></p>'
                 label = "Get the Paycheck Planner, $14.99"
-                if scan.count(sample_line) == 1 and scan.count("$2,250.39") == 1 and scan.count("$2,150") == 1:
+                if scan.count(sample_line) == 1 and scan.count("$2,150.00") == 1 and scan.count("$1,479.99") == 1:
                     scan = scan.replace(sample_line, "", 1)
+                if scan.count(delivery_line) == 1:
+                    scan = scan.replace(delivery_line, "", 1)
+                if scan.count(mini_link) == 1:
+                    scan = scan.replace(mini_link, "", 1)
                 new_button = re.compile(r'<a [^>]*id="pp-buy-planner-admatch"[^>]*>' + re.escape(label) + r'</a>')
                 if scan.count('id="pp-buy-planner-admatch"') == 1:
-                    if len(new_button.findall(scan)) == 1 and new.count(label) == (old_raw or "").count(label) + 1:
+                    if len(new_button.findall(scan)) == 1 and new.count(label) == (old_raw or "").count(label):
                         scan = new_button.sub("<a></a>", scan, count=1)
                     else:
                         # The new button is missing its exact label, or the label was added more than once.
