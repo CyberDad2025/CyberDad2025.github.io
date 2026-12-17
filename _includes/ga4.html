@@ -24,6 +24,17 @@
         } else {
           window.gtag = function () {};
         }
+        try {
+          var ppPath = String(location.pathname || '/').replace(/index\.html$/, '');
+          if (ppPath.charAt(ppPath.length - 1) !== '/') ppPath += '/';
+          if (ppPath === '/paycheck-planner/') {
+            gtag('event', 'view_item', { currency: 'USD', value: 14.99, items: [
+              { item_id: 'paycheck-planner', item_name: 'Paycheck Planner', item_category: 'digital download', item_list_id: 'paycheck-planner', price: 14.99, quantity: 1 },
+              { item_id: 'paycheck-planner-plus-bundle', item_name: 'Paycheck Planner Plus Bundle', item_category: 'digital download', item_list_id: 'paycheck-planner', price: 39.00, quantity: 1 }
+            ] });
+            window.__ppViewItemHead = true;
+          }
+        } catch (err) {}
         if (window.__buyClickBound) return;
         window.__buyClickBound = true;
         function gtagLibReady() {
