@@ -525,8 +525,23 @@ def checkout_drift() -> tuple[list[str], list[str], list[str]]:
             pass
         elif old_links != new_links:
             stripe_bad.append(name)
+        # Sites FAQ cost/words 1217: the approved first-year FAQ entry (sites/index.html, one exact line)
+        # adds exactly two "$1,500" and one "$89", prices the page already shows. Only that exact line,
+        # present once, and only when "$1,500" grew by exactly 2 and "$89" by exactly 1, is left out of
+        # the price scan. Anything else, including extra copies, changed figures or other price changes,
+        # stays in the scan and is checked as before.
+        price_new = new
+        if name == "sites/index.html":
+            sites_faq_first_year = '  <details id="faq-first-year"><summary>What will I pay in the first year?</summary><p>It depends on the package and whether you add Site Care. Here are two examples using the estimated starting prices on this page. Refresh on its own is estimated starting at about $1,500 one-time. If you skip Site Care, you get the files and simple hosting steps. Refresh with Site Care is estimated starting at about $1,500 one-time, then $89/mo, month to month, starting at launch. You can cancel Site Care by email. The final price is set after we agree on the scope in writing. Your homepage mockup is free.</p></details>'
+            sites_89 = re.compile(r"\$89(?![\d,.])")
+            if (
+                price_new.count(sites_faq_first_year) == 1
+                and price_new.count("$1,500") == old.count("$1,500") + 2
+                and len(sites_89.findall(price_new)) == len(sites_89.findall(old)) + 1
+            ):
+                price_new = price_new.replace(sites_faq_first_year, "", 1)
         old_prices = Counter(PRICE_RE.findall(old))
-        new_prices = Counter(PRICE_RE.findall(new))
+        new_prices = Counter(PRICE_RE.findall(price_new))
         allowed_removed = ALLOWED_PRICE_REMOVALS.get(name, Counter())
         # Journal hero-cover swap (page-1 image only): prices already match main,
         # so do not require the historical A4 $9.99 deletions that already landed.
