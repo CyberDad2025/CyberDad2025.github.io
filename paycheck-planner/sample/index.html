@@ -60,20 +60,67 @@ sitemap: true
       <p class="pp-hero-planner"><a class="pp-btn pp-btn-alt" href="/paycheck-planner/">See the Paycheck Planner</a></p>
       <p class="pp-small" id="us-eligibility">Available to customers located in the United States and Canada.</p>
     </div>
-  </section>
-  <section class="pp-section pp-sample-form" id="signup" aria-labelledby="signup-title">
-    <h2 id="signup-title">Send me the free sheet</h2>
-    {% include paycheck-planner-ml-embed.html %}
-    <div class="pp-success" id="pp-sample-success" role="status">
-      <p><strong>Almost done.</strong> Check your email and confirm your address to get the free sheet. If it does not arrive in a few minutes, look in your spam folder.</p>
-    </div>
-    <p class="pp-small" id="pp-sample-fallback">After you sign up, check your email and confirm your address to get the sheet. If the form does not show up, email <a href="mailto:ruel@getcyberdadkit.com">ruel@getcyberdadkit.com</a> and we will send the sheet.</p>
-    <p class="pp-small">We will email the sheet and occasional money planning tips. Unsubscribe anytime. US and Canada customers only. See the <a href="/cyberdadkit-privacy-policy.html">privacy policy</a>.</p>
+    <figure class="pp-shot pp-mini-preview" id="pp-mini-preview">
+      <img src="/paycheck-planner/assets/paycheck-to-bills-mini-sheet-760.webp" width="760" height="761" alt="The free Paycheck-to-Bills Mini Sheet with sample numbers: your paychecks this month, your bills with due dates and which paycheck pays each one, and what is left over.">
+      <figcaption class="pp-small">The free Paycheck-to-Bills Mini Sheet, with sample numbers.</figcaption>
+    </figure>
+  <div class="pp-hero-signup">
+    <section class="pp-section pp-sample-form" id="signup" aria-labelledby="signup-title">
+      <h2 id="signup-title">Send me the free sheet</h2>
+      {% include paycheck-planner-ml-embed.html %}
+      <div class="pp-success" id="pp-sample-success" role="status">
+        <p><strong>Almost done.</strong> Check your email and confirm your address to get the free sheet. If it does not arrive in a few minutes, look in your spam folder.</p>
+      </div>
+      <p class="pp-small" id="pp-sample-fallback">After you sign up, check your email and confirm your address to get the sheet. If the form does not show up, email <a href="mailto:ruel@getcyberdadkit.com">ruel@getcyberdadkit.com</a> and we will send the sheet.</p>
+      <p class="pp-small">We will email the sheet and occasional money planning tips. Unsubscribe anytime. US and Canada customers only. See the <a href="/cyberdadkit-privacy-policy.html">privacy policy</a>.</p>
+    </section>
+  </div>
+  <style>
+  body.pp[data-pp-page="sample"] .pp-mini-preview { grid-column: 2; grid-row: 1 / span 2; align-self: start; }
+  body.pp[data-pp-page="sample"] .pp-hero-signup { grid-column: 1; }
+  body.pp[data-pp-page="sample"] .pp-hero-signup .pp-section { padding: .8rem 0 0; }
+  body.pp[data-pp-page="sample"] .pp-hero-signup h2 { font-size: 1.3rem; }
+  body.pp[data-pp-page="sample"] .pp-sample-form .ml-embedded { min-height: 0; }
+  body.pp[data-pp-page="sample"] .ml-embedded .ml-form-embedContent h4,
+  body.pp[data-pp-page="sample"] .ml-embedded .ml-form-embedContent > p { display: none !important; }
+  body.pp[data-pp-page="sample"] .ml-embedded .ml-form-embedBody { padding-top: 6px !important; padding-bottom: 6px !important; }
+  body.pp[data-pp-page="sample"] .pp-path { display: grid; gap: 1rem; grid-template-columns: 1fr; }
+  body.pp[data-pp-page="sample"] .pp-path .pp-card p { margin: .3rem 0 .8rem; }
+  body.pp[data-pp-page="sample"] .pp-path h3 { margin: 0; font-size: 1.15rem; color: var(--pp-navy); }
+  @media (min-width: 760px) {
+    body.pp[data-pp-page="sample"] .pp-hero { grid-template-columns: 1fr 1fr; align-items: start; padding-top: 1.4rem; }
+    body.pp[data-pp-page="sample"] .pp-hero h1 { font-size: 2.4rem; }
+    body.pp[data-pp-page="sample"] .pp-path { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 759px) {
+    body.pp[data-pp-page="sample"] .pp-hero { display: grid; grid-template-columns: 1fr; }
+    body.pp[data-pp-page="sample"] .pp-hero > div:first-child { order: 0; }
+    body.pp[data-pp-page="sample"] .pp-hero .pp-hero-planner { display: none; }
+    body.pp[data-pp-page="sample"] .pp-hero .pp-lede { margin-top: .3rem; font-size: 1rem; line-height: 1.4; }
+    body.pp[data-pp-page="sample"] .pp-hero #us-eligibility { margin: .3rem 0 0; }
+    body.pp[data-pp-page="sample"] .pp-mini-preview { order: 1; grid-column: 1; grid-row: auto; }
+    body.pp[data-pp-page="sample"] .pp-mini-preview img { width: 100%; height: 180px; object-fit: cover; object-position: top center; }
+    body.pp[data-pp-page="sample"] .pp-mini-preview figcaption { font-size: .78rem; margin-top: .15rem; }
+    body.pp[data-pp-page="sample"] .pp-hero-signup { order: 2; }
+    body.pp[data-pp-page="sample"] .pp-hero-signup .pp-section { border-top: 0; padding-top: .4rem; }
+    body.pp[data-pp-page="sample"] .pp-hero-signup h2 { font-size: 1.15rem; margin-bottom: .3rem; }
+  }
+  </style>
   </section>
   <section class="pp-section" aria-labelledby="next-title">
     <h2 id="next-title">Want the full year?</h2>
-    <p>The Paycheck Planner shows 52 paychecks ahead and answers "Can I afford it?". The launch price is $14.99 through December 31, 2026, then $19.99. One-time payment. Prices in USD. US and Canada customers only.</p>
-    <p><a class="pp-btn pp-btn-alt" href="/paycheck-planner/">See the Paycheck Planner</a></p>
+    <div class="pp-path">
+      <div class="pp-card">
+        <h3>Paycheck Planner</h3>
+        <p>The Paycheck Planner shows 52 paychecks ahead and answers "Can I afford it?". The launch price is $14.99 through December 31, 2026, then $19.99. One-time payment. Prices in USD. US and Canada customers only.</p>
+        <p><a class="pp-btn pp-btn-alt" href="/paycheck-planner/">See the Paycheck Planner</a></p>
+      </div>
+      <div class="pp-card">
+        <h3>Plus Bundle</h3>
+        <p>Already know which bills your next paycheck covers? Add debt payoff, savings goals, sinking funds and a 2027 year view. One-time payment of $39. Prices in USD. US and Canada customers only.</p>
+        <p><a class="pp-btn pp-btn-alt" href="/paycheck-planner/bundle/">See the Plus Bundle</a></p>
+      </div>
+    </div>
   </section>
 </main>
 <div class="pp-footnote"><p>Available to customers located in the United States and Canada. Digital download only; nothing is shipped. Paycheck Planner is a budgeting tool, not financial advice.</p></div>
