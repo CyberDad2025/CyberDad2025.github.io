@@ -58,6 +58,11 @@ sitemap: true
   html.pp-bright body.pp .pp-admatch-mini { margin: .3rem 0 0; font-size: .88rem; line-height: 1.3; }
   html.pp-bright body.pp .pp-admatch-mini a { display: inline-block; padding: .3rem .2rem; color: var(--pp-navy); font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
 }
+  html.pp-bright body.pp #pp-phone-proof { margin-top: 1.6rem; padding-top: 1.2rem; border-top: 2px solid var(--pp-navy); }
+  html.pp-bright body.pp #pp-phone-proof h3 { margin: 0 0 .6rem; color: var(--pp-navy); font-size: 1.35rem; line-height: 1.15; }
+  html.pp-bright body.pp #pp-phone-proof .pp-phone-proof-shot { margin: .8rem auto 0; text-align: center; }
+  html.pp-bright body.pp #pp-phone-proof .pp-phone-proof-video { display: block; width: 100%; max-width: 20rem; height: auto; aspect-ratio: 9 / 16; margin: 0 auto; border-radius: 1.2rem; background: #0f1b33; }
+  @media (prefers-reduced-motion: reduce) { html.pp-bright body.pp #pp-phone-proof .pp-phone-proof-video { pointer-events: none; } }
 </style>
 {% include ga4.html %}
 </head>
@@ -154,6 +159,16 @@ sitemap: true
       </div>
       <figcaption class="pp-small">Silent loop with sample numbers.</figcaption>
     </figure>
+    <div class="pp-phone-proof" id="pp-phone-proof">
+      <h3 id="pp-phone-proof-title">See it on a phone</h3>
+      <p>A silent 8-second loop of the Paycheck Planner, shown in a phone frame, with made-up sample numbers. This Paycheck shows the next payday, the check amount, the bills this check pays and what is left after bills. The loop then shows the Paycheck Plan, with the bills each check pays and what is left on each one.</p>
+      <figure class="pp-shot pp-phone-proof-shot">
+        <video id="pp-phone-proof-video" class="pp-phone-proof-video" data-pp-video muted autoplay loop playsinline preload="none" data-src="/paycheck-planner/assets/paycheck-planner-phone-proof-vertical.mp4" width="1080" height="1920" poster="/paycheck-planner/assets/paycheck-planner-phone-proof-poster.webp" aria-label="Silent vertical loop of the Paycheck Planner in a phone frame, with made-up sample numbers. This Paycheck shows the next payday, the check amount, the bills this check pays and what is left after bills. Then the Paycheck Plan shows the bills each check pays and what is left on each one.">
+          <img src="/paycheck-planner/assets/paycheck-planner-phone-proof-poster.webp" width="720" height="1280" alt="The This Paycheck tab in a phone frame: next payday, check amount, the bills this check pays and what is left after bills, with made-up sample numbers.">
+        </video>
+        <figcaption class="pp-small">Shown in a phone frame, with sample numbers. On a phone, open it in the free Google Sheets app.</figcaption>
+      </figure>
+    </div>
   </section>
   {% include what-buyers-say.html %}
   <section class="pp-section" id="previews" aria-labelledby="previews-title">

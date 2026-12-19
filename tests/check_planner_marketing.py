@@ -89,8 +89,8 @@ DEMO_ARIA = (
 )
 NFA_FAQ = "No. It is a planning tool for your own numbers. It is not financial, tax or legal advice."
 NFA_FOOT = "Paycheck Planner is a budgeting tool, not financial advice."
-check(sales.count("<video") == 1 and bundle.count("<video") == 0 and sample.count("<video") == 0 and refund.count("<video") == 0,
-      "[sales] one demo video on the sales page only")
+check(sales.count("<video") == 2 and sales.count('id="pp-phone-proof-video"') == 1 and bundle.count("<video") == 0 and sample.count("<video") == 0 and refund.count("<video") == 0,
+      "[sales] demo video plus the GA-5 phone proof video on the sales page only")
 vm = re.search(r"(?s)<video\b([^>]*)>(.*?)</video>", sales)
 vattrs, vinner = (vm.group(1), vm.group(2)) if vm else ("", "")
 check(bool(vm) and 'id="pp-page-demo-video"' in vattrs and 'data-pp-video' in vattrs, "[sales] demo video has id and data-pp-video")
