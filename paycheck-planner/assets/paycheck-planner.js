@@ -21,7 +21,7 @@
   }
 
   // 1. view_item on the sales page (and the bundle page).
-  if (page === 'sales') {
+  if (page === 'sales' && !window.__ppViewItemHead) {
     send('view_item', { currency: 'USD', value: PRODUCTS.planner.price, items: [item('planner', 'paycheck-planner'), item('bundle', 'paycheck-planner')] });
   } else if (page === 'bundle') {
     send('view_item', { currency: 'USD', value: PRODUCTS.bundle.price, items: [item('bundle', 'paycheck-planner-bundle')] });

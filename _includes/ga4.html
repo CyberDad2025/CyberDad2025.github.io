@@ -3,6 +3,7 @@
     Not gated by any consent banner (the site has none); same as before. The second script is the buy_click listener (sprint 1113):
     one delegated click handler for buy.stripe.com links that sends buy_click and the GA4 begin_checkout event (USD, price from the button label or data-price; item_list_id from data-list-id when set, else the page path); it does not cancel the click. If the gtag library is not ready yet, the same two events go out with navigator.sendBeacon to the GA4 web collect endpoint (no Measurement Protocol secret, no dataLayer push, no wait before navigation), sharing one client id for both events on that click. When the library is ready, the original gtag beacon path is used alone so events are not counted twice. The gtag.js library is injected at runtime only when location.hostname is in a production allowlist (getcyberdadkit.com). www.getcyberdadkit.com and cyberdad2025.github.io respond with a 301 to the apex and do not serve pages, so they are not in the list. On any other host, including 127.0.0.1, localhost, file: and Netlify deploy previews, gtag.js is not requested, window.gtag is a no-op, and the sendBeacon collect fallback is a no-op, so Buy click handlers still run without errors and without GA traffic. On production, the cdk_qa / traffic_type=internal behavior is unchanged. Keep the file free of a trailing newline so default.html
     output stays byte-identical. {%- endcomment -%}
+<script type="application/json" id="pp-ga-prices">{"planner": {{ site.data.paycheck_planner.price_planner | plus: 0 }}, "bundle": {{ site.data.paycheck_planner.price_bundle | plus: 0 }}}</script>
 <script>
       (function () {
         var PROD_HOSTS = { 'getcyberdadkit.com': 1 };
@@ -24,6 +25,19 @@
         } else {
           window.gtag = function () {};
         }
+        try {
+          var ppData = document.getElementById('pp-ga-prices');
+          var ppPrices = ppData ? JSON.parse(ppData.textContent) : null;
+          var ppPath = String(location.pathname || '/').replace(/index\.html$/, '');
+          if (ppPath.charAt(ppPath.length - 1) !== '/') ppPath += '/';
+          if (ppPath === '/paycheck-planner/' && ppPrices && typeof ppPrices.planner === 'number' && typeof ppPrices.bundle === 'number') {
+            window.gtag('event', 'view_item', { currency: 'USD', value: ppPrices.planner, items: [
+              { item_id: 'paycheck-planner', item_name: 'Paycheck Planner', item_category: 'digital download', item_list_id: 'paycheck-planner', price: ppPrices.planner, quantity: 1 },
+              { item_id: 'paycheck-planner-plus-bundle', item_name: 'Paycheck Planner Plus Bundle', item_category: 'digital download', item_list_id: 'paycheck-planner', price: ppPrices.bundle, quantity: 1 }
+            ] });
+            window.__ppViewItemHead = true;
+          }
+        } catch (err) {}
         if (window.__buyClickBound) return;
         window.__buyClickBound = true;
         function gtagLibReady() {
