@@ -222,7 +222,21 @@ def prices(t: str) -> set[str]:
     return set(re.findall(r"\$\d[\d,]*(?:\.\d{2})?", visible_text(t)))
 
 sales_vis = visible_text(html["sales"])
-check(prices(html["sales"]) == {"$14.99", "$19.99", "$39"}, f"[sales] published prices are $14.99, $19.99 and $39: {sorted(prices(html['sales']))}")
+# Post-Promote phone fixes 1217: the phone-only Sample numbers block carries the approved Dashboard figures
+# ("Check amount: $2,150.00" and "Bills total: $1,479.99"), the delivery line and the free mini sheet link (#sample).
+# Only that exact approved block is left out of the published-price scan; every other price is checked as before.
+PP_PHONE_SAMPLE = '<p class="pp-admatch-example">Check amount: $2,150.00<br>Bills total: $1,479.99</p>'
+PP_PHONE_DELIVERY = '<p class="pp-admatch-delivery">After paying: Google Sheets copy link and Excel file. Open on a phone in the free Google Sheets app.</p>'
+PP_PHONE_MINI = '<p class="pp-admatch-mini"><a href="#sample">Get the free one-month mini sheet</a></p>'
+check(html["sales"].count(PP_PHONE_SAMPLE) == 1, "[sales] phone first screen shows the approved sample line: Check amount: $2,150.00 / Bills total: $1,479.99")
+check(html["sales"].count(PP_PHONE_DELIVERY) == 1, "[sales] phone first screen has the approved delivery line")
+check(html["sales"].count(PP_PHONE_MINI) == 1 and 'id="sample"' in html["sales"], "[sales] phone first screen links the free one-month mini sheet (#sample)")
+check("$2,250.39" not in html["sales"], "[sales] old phone sample figure $2,250.39 is gone")
+sales_price_src = html["sales"]
+for _approved in (PP_PHONE_SAMPLE, PP_PHONE_DELIVERY, PP_PHONE_MINI):
+    if sales_price_src.count(_approved) == 1:
+        sales_price_src = sales_price_src.replace(_approved, "", 1)
+check(prices(sales_price_src) == {"$14.99", "$19.99", "$39"}, f"[sales] published prices are $14.99, $19.99 and $39: {sorted(prices(sales_price_src))}")
 check("$79" not in sales_vis, "[sales] published visible text has no $79 (kit section is a hidden draft)")
 kit_m = re.search(r'(?s)<section class="pp-section" id="money-reset-kit".*?</section>', html["sales"])
 check(bool(kit_m), "[sales] Money Reset Kit section is present")
