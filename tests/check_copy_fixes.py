@@ -392,6 +392,16 @@ def checkout_drift() -> tuple[list[str], list[str], list[str]]:
                 if set(PRICE_RE.findall(new)) - main_holiday_prices():
                     price_bad.append(name)
             continue
+        # Payday budget selector (/which-budget/, new page): routes to the 3 live product pages, so it carries no
+        # buy.stripe.com href and no form, and only the 3 live prices $4.99, $14.99 and $39.
+        if old_raw is None and name == "which-budget/index.html":
+            if STRIPE_RE.findall(new):
+                stripe_bad.append(name)
+            if set(PRICE_RE.findall(new)) - {"$4.99", "$14.99", "$39"}:
+                price_bad.append(name)
+            if FORM_RE.findall(new):
+                form_bad.append(name)
+            continue
         # feat/planner-2027: new 2027 Family Planner pages. Their only price is $9.99 and their Buy href
         # reads _data/planner_2027.yml (no literal buy.stripe.com href in the source).
         if old_raw is None and (name.startswith("planner/2027/") or name == "_data/planner_2027.yml"):

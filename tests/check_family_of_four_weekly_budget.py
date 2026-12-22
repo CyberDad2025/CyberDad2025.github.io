@@ -287,7 +287,9 @@ def main() -> int:
         # Only the planner call to action box (_includes/planner-cta.html) on four seasonal pages may link here.
         # tests/check_planner_cta_seasonal.py asserts that link is inside that box on those pages.
         cta_pages = {"holiday/index.html", "planner/2027/index.html", "journal/2027/index.html", "screen-free/index.html"}
-        linked = [str(f.relative_to(SITE)) for f in SITE.rglob("*.html") if f != built and str(f.relative_to(SITE)) not in cta_pages and "/family-of-four-weekly-budget/" in f.read_text(encoding="utf-8", errors="ignore")]
+        # The payday budget selector (/which-budget/) routes visitors to the Family of Four page, so it may link here too.
+        link_pages = cta_pages | {"which-budget/index.html"}
+        linked = [str(f.relative_to(SITE)) for f in SITE.rglob("*.html") if f != built and str(f.relative_to(SITE)) not in link_pages and "/family-of-four-weekly-budget/" in f.read_text(encoding="utf-8", errors="ignore")]
         check(not linked, "no built page links to /family-of-four-weekly-budget/ except the planner box pages " + (str(linked[:5]) if linked else ""))
         for rel in sorted(cta_pages):
             page_html = (SITE / rel).read_text(encoding="utf-8", errors="ignore")
