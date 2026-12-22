@@ -58,6 +58,18 @@ sitemap: true
   html.pp-bright body.pp .pp-admatch-mini { margin: .3rem 0 0; font-size: .88rem; line-height: 1.3; }
   html.pp-bright body.pp .pp-admatch-mini a { display: inline-block; padding: .3rem .2rem; color: var(--pp-navy); font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
 }
+.pp-compare { display: grid; grid-template-columns: 1fr; gap: .8rem; }
+.pp-compare-card { display: flex; flex-direction: column; margin: 0; }
+.pp-compare-card h3 { margin: 0 0 .3rem; }
+.pp-compare-price { margin: 0 0 .4rem; }
+.pp-compare-card > p:not(.pp-compare-price) { margin: 0 0 .2rem; }
+.pp-compare-card .pp-list { margin: .2rem 0 .6rem; }
+.pp-compare-buy, .pp-compare-card > p:has(#pp-buy-bundle) { margin: auto 0 0; }
+.pp-compare-card .pp-btn { display: block; width: 100%; text-align: center; box-sizing: border-box; }
+.pp-compare-note { margin: .6rem 0 0; }
+@media (min-width: 760px) {
+  .pp-compare { grid-template-columns: 1fr 1fr; gap: 1rem; align-items: stretch; }
+}
 </style>
 {% include ga4.html %}
 </head>
@@ -205,14 +217,27 @@ sitemap: true
         <li>Delivered as a Google Sheets copy link and an Excel (.xlsx) file</li>
       </ul>
     </div>
-    <p class="pp-cta pp-cta-mid"><a class="pp-btn" id="pp-buy-planner-3" href="{{ pp.stripe_url_planner }}" data-list-id="paycheck-planner-inside" data-product="Paycheck Planner" data-price="{{ pp.price_planner }}" data-pp-ref="planner">Get the Paycheck Planner, $14.99</a></p>
     <p class="pp-small pp-cta-note">Instant download. You may request a full refund for any reason within 7 days of your purchase date.</p>
     <p class="pp-small pp-lost" id="pp-lost">Lost your files? Email <a href="mailto:ruel@getcyberdadkit.com">ruel@getcyberdadkit.com</a> with your receipt and we'll resend them.</p>
   </section>
   <section class="pp-section" id="bundle" aria-labelledby="bundle-title">
-    <div class="pp-bundle">
-      <h2 id="bundle-title">Need more than the Paycheck Planner?</h2>
-      <p>Everything above, plus:</p>
+    <h2 id="bundle-title">Paycheck Planner or Plus Bundle</h2>
+    <div class="pp-compare" id="pp-offer-compare">
+      <div class="pp-card pp-compare-card" id="pp-compare-base">
+        <h3 id="pp-compare-base-title">Paycheck Planner</h3>
+        <p class="pp-compare-price"><strong>${{ pp.price_planner }}</strong> launch price through December 31, 2026, then $19.99. One-time payment.</p>
+        <p>Shows which bills each paycheck covers:</p>
+        <ul class="pp-list">
+          <li>This Paycheck, Dashboard, Bills, One-Time, Paycheck Plan and Bill Calendar</li>
+          <li>Can I Afford It check and Check Detail</li>
+          <li>Google Sheets copy link and Excel (.xlsx) file</li>
+        </ul>
+        <p class="pp-compare-buy"><a class="pp-btn" id="pp-buy-planner-3" href="{{ pp.stripe_url_planner }}" data-list-id="paycheck-planner-inside" data-product="Paycheck Planner" data-price="{{ pp.price_planner }}" data-pp-ref="planner">Get the Paycheck Planner, $14.99</a></p>
+      </div>
+      <div class="pp-bundle pp-compare-card" id="pp-compare-plus">
+      <h3 id="pp-compare-plus-title">Paycheck Planner Plus Bundle</h3>
+      <p class="pp-compare-price"><strong>$39</strong> one-time. Not a subscription.</p>
+      <p>Everything in the Paycheck Planner, plus:</p>
       <ul class="pp-list">
         <li>Debt Payoff Planner: snowball vs avalanche side by side, months to pay off, total interest, and the month each debt is paid off</li>
         <li>Savings Goals: how much to save from each paycheck to hit each goal on time</li>
@@ -222,7 +247,9 @@ sitemap: true
       </ul>
       <p><a class="pp-btn" id="pp-buy-bundle" href="{{ pp.stripe_url_bundle }}" data-list-id="paycheck-planner" data-product="Paycheck Planner Plus Bundle" data-price="{{ pp.price_bundle }}" data-pp-ref="bundle">Get the Plus Bundle, $39</a></p>
       <p class="pp-small" data-pp-price-note>One-time USD price, US and Canada customers only. <a href="/paycheck-planner/bundle/">More about the Plus Bundle</a></p>
+      </div>
     </div>
+    <p class="pp-small pp-compare-note">Both are one-time downloads for Google Sheets and Excel. US and Canada customers only.</p>
   </section>
   {% comment %}
   HIDDEN: Money Reset Kit page section. Not published.
