@@ -1,0 +1,325 @@
+---
+layout: null
+sitemap: true
+---
+{%- assign pp = site.data.paycheck_planner -%}
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Which Payday Budget Fits You? | CyberDadKit</title>
+<meta name="description" content="Answer 5 short questions to see which CyberDadKit budget fits you: the Family of Four Weekly Budget, the Paycheck Planner, or the Paycheck Planner Plus Bundle. No email needed.">
+<link rel="canonical" href="https://getcyberdadkit.com/which-budget/">
+<meta property="og:title" content="Which Payday Budget Fits You? | CyberDadKit">
+<meta property="og:description" content="Answer 5 short questions to see which CyberDadKit budget fits you. No email needed.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://getcyberdadkit.com/which-budget/">
+<meta property="og:site_name" content="CyberDadKit">
+<meta property="og:image" content="https://getcyberdadkit.com/paycheck-planner/assets/paycheck-planner-og-1200x630.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Paycheck Planner Dashboard with made-up sample numbers, and the headline Know which bills your next paycheck covers.">
+<meta name="twitter:image" content="https://getcyberdadkit.com/paycheck-planner/assets/paycheck-planner-og-1200x630.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Which Payday Budget Fits You? | CyberDadKit">
+<meta name="twitter:description" content="Answer 5 short questions to see which CyberDadKit budget fits you. No email needed.">
+<meta name="theme-color" content="#14304f">
+<link rel="stylesheet" href="/paycheck-planner/assets/paycheck-planner.css">
+<style>
+.wb-intro { padding: 1.4rem 0 .6rem; }
+.wb-intro h1 { font-size: clamp(1.8rem, 6vw, 2.6rem); line-height: 1.12; margin: 0 0 .5rem; color: var(--pp-navy); }
+.wb-intro .wb-lede { color: var(--pp-ink); line-height: 1.45; font-size: 1.08rem; margin: 0 0 .4rem; }
+.wb-quiz { max-width: 42rem; margin: .6rem 0 1.2rem; border: 1px solid var(--pp-line); border-radius: .9rem; background: #fff; padding: 1rem 1rem 1.1rem; box-shadow: 0 6px 18px rgba(20,48,79,.08); }
+.wb-progress { margin: 0 0 .6rem; font-weight: 700; color: var(--pp-green); font-size: .95rem; }
+.wb-bar { height: .45rem; border-radius: 999px; background: #eef1f5; margin: 0 0 1rem; overflow: hidden; }
+.wb-bar span { display: block; height: 100%; width: 20%; background: var(--pp-green); transition: width .2s ease; }
+.wb-step { border: 0; margin: 0; padding: 0; min-width: 0; }
+.wb-step legend { font-size: 1.25rem; font-weight: 800; color: var(--pp-navy); line-height: 1.25; padding: 0; margin: 0 0 .8rem; }
+.wb-step legend:focus { outline: none; }
+.wb-step legend:focus-visible { outline: 3px solid var(--pp-navy); outline-offset: 3px; border-radius: .2rem; }
+.wb-opt { display: flex; align-items: flex-start; gap: .7rem; border: 2px solid var(--pp-line); border-radius: .7rem; padding: .8rem .85rem; margin: 0 0 .6rem; cursor: pointer; min-height: 48px; background: var(--pp-warm); font-size: 1.02rem; line-height: 1.35; color: var(--pp-ink); }
+.wb-opt:hover { border-color: var(--pp-navy); }
+.wb-opt input { width: 1.25rem; height: 1.25rem; margin: .1rem 0 0; flex: 0 0 auto; accent-color: var(--pp-navy); }
+.wb-opt:has(input:checked) { border-color: var(--pp-navy); background: #eef4fb; box-shadow: inset 0 0 0 1px var(--pp-navy); }
+.wb-opt:has(input:focus-visible) { outline: 3px solid var(--pp-navy); outline-offset: 2px; }
+.wb-msg { margin: .2rem 0 .6rem; color: #9b1c1c; font-weight: 700; }
+.wb-nav { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: .8rem; }
+.wb-nav .pp-btn { font-family: inherit; }
+.wb-result h2 { font-size: 1.5rem; color: var(--pp-navy); margin: 0 0 .3rem; }
+.wb-result h2:focus { outline: none; }
+.wb-result h2:focus-visible { outline: 3px solid var(--pp-navy); outline-offset: 3px; border-radius: .2rem; }
+.wb-rec-name { font-size: 1.35rem; font-weight: 800; color: var(--pp-green); margin: .2rem 0 .4rem; }
+.wb-price { margin: .3rem 0; }
+.wb-price strong { font-size: 1.6rem; color: var(--pp-navy); }
+.wb-format { margin: .2rem 0 .6rem; }
+.wb-disc { font-size: .95rem; color: var(--pp-ink); margin: .7rem 0 0; }
+.wb-all { margin-top: 1rem; }
+.wb-all h2 { font-size: 1.35rem; color: var(--pp-navy); margin: 0 0 .6rem; }
+.wb-cards { display: grid; gap: .9rem; grid-template-columns: 1fr; }
+@media (min-width: 52rem) { .wb-cards { grid-template-columns: repeat(3, 1fr); } }
+.wb-card { border: 1px solid var(--pp-line); border-radius: .8rem; background: var(--pp-warm-2); padding: .9rem 1rem; }
+.wb-card h3 { margin: 0 0 .3rem; font-size: 1.1rem; color: var(--pp-navy); }
+.wb-card p { margin: .25rem 0; }
+.wb-foot-note { font-size: .92rem; color: var(--pp-muted); }
+[hidden] { display: none !important; }
+</style>
+{% include ga4.html %}
+</head>
+<body class="pp" data-pp-page="which-budget">
+<a class="pp-skip" href="#main">Skip to content</a>
+<div class="pp-banner"><p><strong>Available to customers located in the United States and Canada.</strong> Digital download only; nothing is shipped.</p></div>
+<header class="pp-header">
+  <div class="pp-bar">
+    <a class="pp-brand" href="/"><span class="pp-brand-name">CyberDadKit</span></a>
+    <nav class="pp-nav" aria-label="Paycheck Planner"><ul>
+      <li><a href="/paycheck-planner/">Paycheck Planner</a></li>
+      <li><a href="/paycheck-planner/sample/">Free sample</a></li>
+      <li><a href="/paycheck-planner/bundle/">Plus Bundle</a></li>
+      <li><a href="/family-of-four-weekly-budget/">Weekly Budget</a></li>
+      <li><a href="/guides/">Guides</a></li>
+      <li><a href="/contact/">Contact</a></li>
+    </ul></nav>
+  </div>
+</header>
+<main id="main" class="pp-main">
+  <section class="wb-intro" aria-labelledby="wb-title">
+    <h1 id="wb-title">Which payday budget fits you?</h1>
+    <p class="wb-lede">Answer 5 short questions to see which of our 3 budget products fits the way you plan. It takes about a minute, and you do not need to enter an email.</p>
+    <p class="pp-small">Your answers stay in your browser. Nothing is saved or sent.</p>
+  </section>
+
+  <noscript>
+    <section class="pp-card" aria-labelledby="wb-noscript-title">
+      <h2 id="wb-noscript-title">The questions need JavaScript. Here are all 3 products.</h2>
+      <p><strong>Family of Four Weekly Budget, $4.99.</strong> Printable PDF (US Letter). <a href="/family-of-four-weekly-budget/">See the Family of Four Weekly Budget</a>. A budgeting tool, not financial advice. Not nutrition advice.</p>
+      <p><strong>Paycheck Planner, ${{ pp.price_planner }}.</strong> Google Sheets and Excel. <a href="/paycheck-planner/">See the Paycheck Planner</a>.</p>
+      <p><strong>Paycheck Planner Plus Bundle, $39.</strong> Google Sheets and Excel, plus The January Money Reset guide (PDF). <a href="/paycheck-planner/bundle/">See the Plus Bundle</a>.</p>
+      <p>All 3 are budgeting tools, not financial advice. Prices in USD. US and Canada customers only.</p>
+    </section>
+  </noscript>
+
+  <section class="wb-quiz" id="wb-quiz" aria-label="Budget selector" hidden>
+    <div id="wb-steps">
+      <p class="wb-progress" id="wb-progress">Question 1 of 5</p>
+      <div class="wb-bar" aria-hidden="true"><span id="wb-bar-fill"></span></div>
+
+      <fieldset class="wb-step" data-step="0">
+        <legend tabindex="-1">Which best describes you right now?</legend>
+        <label class="wb-opt"><input type="radio" name="q1" value="fof"><span>I want a simple weekly plan for groceries and dinners</span></label>
+        <label class="wb-opt"><input type="radio" name="q1" value="planner"><span>I want to see which bills each paycheck covers</span></label>
+        <label class="wb-opt"><input type="radio" name="q1" value="bundle"><span>I want to plan my paychecks and also work on debt or savings</span></label>
+      </fieldset>
+
+      <fieldset class="wb-step" data-step="1" hidden>
+        <legend tabindex="-1">What outcome are you looking for?</legend>
+        <label class="wb-opt"><input type="radio" name="q2" value="fof"><span>A week of dinners with grocery lists, and what is left after bills and groceries</span></label>
+        <label class="wb-opt"><input type="radio" name="q2" value="planner"><span>Knowing what is left after bills on every paycheck</span></label>
+        <label class="wb-opt"><input type="radio" name="q2" value="bundle"><span>Paying down debt, reaching savings goals and setting aside money for yearly costs</span></label>
+      </fieldset>
+
+      <fieldset class="wb-step" data-step="2" hidden>
+        <legend tabindex="-1">What has been hardest so far?</legend>
+        <label class="wb-opt"><input type="radio" name="q3" value="fof"><span>Planning meals and keeping grocery spending in check each week</span></label>
+        <label class="wb-opt"><input type="radio" name="q3" value="planner"><span>A paycheck that runs short before the next payday</span></label>
+        <label class="wb-opt"><input type="radio" name="q3" value="bundle"><span>Debt, savings goals, or bills that come once a year</span></label>
+      </fieldset>
+
+      <fieldset class="wb-step" data-step="3" hidden>
+        <legend tabindex="-1">How do you like to keep your budget?</legend>
+        <label class="wb-opt"><input type="radio" name="q4" value="fof"><span>On a printed page</span></label>
+        <label class="wb-opt"><input type="radio" name="q4" value="planner"><span>In a spreadsheet, on my phone or computer</span></label>
+        <label class="wb-opt"><input type="radio" name="q4" value="any"><span>Either one works for me</span></label>
+      </fieldset>
+
+      <fieldset class="wb-step" data-step="4" hidden>
+        <legend tabindex="-1">How much do you want the budget to cover?</legend>
+        <label class="wb-opt"><input type="radio" name="q5" value="fof"><span>One week at a time: the budget page, dinners and groceries</span></label>
+        <label class="wb-opt"><input type="radio" name="q5" value="planner"><span>Every paycheck for the year: bills, due dates and what is left</span></label>
+        <label class="wb-opt"><input type="radio" name="q5" value="bundle"><span>The full picture: paychecks, debt payoff, savings goals, sinking funds and a 2027 year view</span></label>
+      </fieldset>
+
+      <p class="wb-msg" id="wb-msg" role="alert" hidden>Please choose an answer to continue.</p>
+      <div class="wb-nav">
+        <button type="button" class="pp-btn pp-btn-alt" id="wb-back" hidden>Back</button>
+        <button type="button" class="pp-btn" id="wb-next">Next</button>
+      </div>
+    </div>
+
+    <div class="wb-result" id="wb-result" hidden>
+      <h2 id="wb-result-title" tabindex="-1">Your match</h2>
+      <p class="wb-rec-name" id="wb-rec-name"></p>
+      <p id="wb-rec-why"></p>
+      <p class="wb-format" id="wb-rec-format"></p>
+      <p class="wb-price" id="wb-rec-price"></p>
+      <p><a class="pp-btn" id="wb-rec-link" href="/paycheck-planner/">See the product</a></p>
+      <p class="wb-disc" id="wb-rec-disc"></p>
+      <div class="wb-nav">
+        <button type="button" class="pp-btn pp-btn-alt" id="wb-restart">Start over</button>
+        <a class="pp-btn pp-btn-alt" href="#wb-all">See all 3 products</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="wb-all pp-section" id="wb-all" aria-labelledby="wb-all-title">
+    <h2 id="wb-all-title">All 3 products</h2>
+    <div class="wb-cards">
+      <article class="wb-card" id="wb-card-fof">
+        <h3>Family of Four Weekly Budget</h3>
+        <p>A weekly budget page with income, bills, groceries and what is left, plus 4 weeks of dinners with a grocery list for each week.</p>
+        <p><strong>Format:</strong> Printable PDF (US Letter).</p>
+        <p><strong>$4.99</strong> one payment. No subscription.</p>
+        <p><a href="/family-of-four-weekly-budget/">See the Family of Four Weekly Budget</a></p>
+        <p class="pp-small">A budgeting tool, not financial advice. Not nutrition advice.</p>
+      </article>
+      <article class="wb-card" id="wb-card-planner">
+        <h3>Paycheck Planner</h3>
+        <p>See which bills your next paycheck covers, catch a short check weeks ahead, and check whether you can afford a purchase.</p>
+        <p><strong>Format:</strong> Google Sheets and Excel.</p>
+        <p><strong>${{ pp.price_planner }}</strong> one-time.</p>
+        <p><a href="/paycheck-planner/">See the Paycheck Planner</a></p>
+      </article>
+      <article class="wb-card" id="wb-card-bundle">
+        <h3>Paycheck Planner Plus Bundle</h3>
+        <p>Everything in the Paycheck Planner, plus debt payoff, savings goals, sinking funds and a 2027 year view.</p>
+        <p><strong>Format:</strong> Google Sheets and Excel, plus The January Money Reset guide (PDF).</p>
+        <p><strong>$39</strong> one-time.</p>
+        <p><a href="/paycheck-planner/bundle/">See the Plus Bundle</a></p>
+      </article>
+    </div>
+    <p class="wb-foot-note">Prices in USD. US and Canada customers only. Digital downloads; nothing is shipped. All 3 are budgeting tools, not financial advice. Full refund within 7 days of purchase. See the <a href="/paycheck-planner/refund/">refund policy</a>.</p>
+    <p class="wb-foot-note">Published by CyberDad Kit LLC, PO Box 940061, Maitland, FL 32794. Author: CyberDadKit.</p>
+  </section>
+</main>
+<div class="pp-footnote"><p>Available to customers located in the United States and Canada. Digital download only; nothing is shipped. These are budgeting tools, not financial advice.</p></div>
+{% include paycheck-planner-footer.html %}
+<script type="application/json" id="wb-products">
+{
+  "fof": {
+    "name": "Family of Four Weekly Budget",
+    "why": "Your answers lean toward a simple weekly plan for groceries and dinners. The Family of Four Weekly Budget gives you one weekly budget page with income, bills, groceries and what is left, plus 4 weeks of dinners with a grocery list for each week.",
+    "format": "Format: Printable PDF (US Letter).",
+    "price": "$4.99",
+    "href": "/family-of-four-weekly-budget/",
+    "link": "See the Family of Four Weekly Budget",
+    "disc": "A budgeting tool, not financial advice. Not nutrition advice. Prices in USD. US and Canada customers only."
+  },
+  "planner": {
+    "name": "Paycheck Planner",
+    "why": "Your answers lean toward planning by paycheck. The Paycheck Planner shows your next paycheck, the bills it pays and what is left after, and a red SHORT flag tells you which check will not stretch.",
+    "format": "Format: Google Sheets and Excel. It opens on a phone in the free Google Sheets app.",
+    "price": "${{ pp.price_planner }}",
+    "href": "/paycheck-planner/",
+    "link": "See the Paycheck Planner",
+    "disc": "A budgeting tool, not financial advice. Prices in USD. US and Canada customers only."
+  },
+  "bundle": {
+    "name": "Paycheck Planner Plus Bundle",
+    "why": "Your answers lean toward the full picture. The Plus Bundle includes everything in the Paycheck Planner, plus debt payoff, savings goals, sinking funds and a 2027 year view.",
+    "format": "Format: Google Sheets and Excel, plus The January Money Reset guide (PDF).",
+    "price": "$39",
+    "href": "/paycheck-planner/bundle/",
+    "link": "See the Plus Bundle",
+    "disc": "A budgeting tool, not financial advice. Prices in USD. US and Canada customers only."
+  }
+}
+</script>
+<script>
+(function () {
+  var quiz = document.getElementById('wb-quiz');
+  if (!quiz) { return; }
+  var products = JSON.parse(document.getElementById('wb-products').textContent);
+  var steps = Array.prototype.slice.call(quiz.querySelectorAll('.wb-step'));
+  var stepsWrap = document.getElementById('wb-steps');
+  var result = document.getElementById('wb-result');
+  var progress = document.getElementById('wb-progress');
+  var fill = document.getElementById('wb-bar-fill');
+  var msg = document.getElementById('wb-msg');
+  var back = document.getElementById('wb-back');
+  var next = document.getElementById('wb-next');
+  var current = 0;
+
+  quiz.hidden = false;
+
+  function chosen(i) {
+    var el = steps[i].querySelector('input:checked');
+    return el ? el.value : null;
+  }
+
+  function show(i, focus) {
+    current = i;
+    steps.forEach(function (s, k) { s.hidden = k !== i; });
+    progress.textContent = 'Question ' + (i + 1) + ' of ' + steps.length;
+    fill.style.width = Math.round(((i + 1) / steps.length) * 100) + '%';
+    back.hidden = i === 0;
+    next.textContent = i === steps.length - 1 ? 'See my match' : 'Next';
+    msg.hidden = true;
+    if (focus) { steps[i].querySelector('legend').focus(); }
+  }
+
+  function pick() {
+    var score = { fof: 0, planner: 0, bundle: 0 };
+    var answers = [];
+    for (var i = 0; i < steps.length; i++) {
+      var v = chosen(i);
+      answers.push(v);
+      if (v && score.hasOwnProperty(v)) { score[v] += 1; }
+    }
+    var best = Math.max(score.fof, score.planner, score.bundle);
+    var tied = ['planner', 'bundle', 'fof'].filter(function (k) { return score[k] === best; });
+    if (tied.length === 1) { return tied[0]; }
+    var q5 = answers[4];
+    if (q5 && tied.indexOf(q5) !== -1) { return q5; }
+    return tied[0];
+  }
+
+  function render() {
+    var key = pick();
+    var p = products[key];
+    result.setAttribute('data-result', key);
+    document.getElementById('wb-rec-name').textContent = p.name;
+    document.getElementById('wb-rec-why').textContent = p.why;
+    var fmt = document.getElementById('wb-rec-format');
+    fmt.textContent = '';
+    var fb = document.createElement('strong');
+    fb.textContent = 'Format:';
+    fmt.appendChild(fb);
+    fmt.appendChild(document.createTextNode(p.format.replace(/^Format:/, '')));
+    var pr = document.getElementById('wb-rec-price');
+    pr.textContent = '';
+    var pb = document.createElement('strong');
+    pb.textContent = p.price;
+    pr.appendChild(pb);
+    pr.appendChild(document.createTextNode(key === 'fof' ? ' one payment. No subscription.' : ' one-time.'));
+    var link = document.getElementById('wb-rec-link');
+    link.setAttribute('href', p.href);
+    link.textContent = p.link;
+    document.getElementById('wb-rec-disc').textContent = p.disc;
+    stepsWrap.hidden = true;
+    result.hidden = false;
+    document.getElementById('wb-result-title').focus();
+  }
+
+  next.addEventListener('click', function () {
+    if (!chosen(current)) { msg.hidden = false; return; }
+    if (current < steps.length - 1) { show(current + 1, true); } else { render(); }
+  });
+  back.addEventListener('click', function () {
+    if (current > 0) { show(current - 1, true); }
+  });
+  quiz.addEventListener('change', function (e) {
+    if (e.target && e.target.type === 'radio') { msg.hidden = true; }
+  });
+  document.getElementById('wb-restart').addEventListener('click', function () {
+    Array.prototype.forEach.call(quiz.querySelectorAll('input[type="radio"]'), function (r) { r.checked = false; });
+    result.hidden = true;
+    result.removeAttribute('data-result');
+    stepsWrap.hidden = false;
+    show(0, true);
+  });
+
+  show(0, false);
+})();
+</script>
+</body>
+</html>
