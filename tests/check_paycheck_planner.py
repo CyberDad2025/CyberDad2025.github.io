@@ -318,7 +318,8 @@ check(demo_webp.is_file() and hashlib.sha256(demo_webp.read_bytes()).hexdigest()
       "[sales] demo poster webp matches the Video Producer sha256")
 check(demo_png.is_file() and hashlib.sha256(demo_png.read_bytes()).hexdigest() == "a2fb0f138dfa2d98b26060fb16a8eef86c24ece8f9474a428fa21bd28b90c42f",
       "[sales] demo poster PNG matches the Video Producer sha256")
-check(html["sales"].count("<video") == 1, "[sales] one video element")
+# GA-5 phone proof 1218: the sales page also carries the vertical phone proof loop (#pp-phone-proof-video).
+check(html["sales"].count("<video") == 2 and html["sales"].count('id="pp-phone-proof-video"') == 1, "[sales] two video elements: the demo loop and the phone proof loop")
 check(all("<video" not in html[n] for n in ("sample", "bundle", "refund")), "sample, bundle and refund pages have no video")
 vm = re.search(r"(?s)<video\b([^>]*)>(.*?)</video>", html["sales"])
 va, vi = (vm.group(1), vm.group(2)) if vm else ("", "")
