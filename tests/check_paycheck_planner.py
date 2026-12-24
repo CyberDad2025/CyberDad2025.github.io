@@ -257,7 +257,7 @@ if kit_m:
     check("US and Canada customers only." in visible_text(kit_html), "[sales] kit section has US and Canada customers only")
     check(not re.search(r"[—–]", kit_html) and "guarantee" not in kit_html.lower(), "[sales] kit section has no em or en dashes and no guarantee")
 check(prices(html["bundle"]) == {"$39"}, f"[bundle] only price is $39: {sorted(prices(html['bundle']))}")
-check(prices(html["sample"]) == {"$14.99", "$19.99"}, f"[sample] prices are the $14.99 intro and $19.99 regular: {sorted(prices(html['sample']))}")
+check(prices(html["sample"]) == {"$14.99", "$19.99", "$39"}, f"[sample] prices are the $14.99 intro, $19.99 regular and $39 Plus Bundle (GA-3 path section): {sorted(prices(html['sample']))}")
 check(prices(html["refund"]) == set(), "[refund] shows no prices")
 check(LAUNCH_PRICE + ". Prices in USD. Google Sheets and Excel. Instant download. US and Canada customers only. Nothing is shipped." in sales_vis, "[sales] hero states $14.99 launch price through December 31, 2026, then $19.99")
 check(LAUNCH_PRICE in visible_text(html["sales"]) and html["sales"].count(LAUNCH_PRICE) >= 2, "[sales] launch-price line is in the hero and in What's inside")
