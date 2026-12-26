@@ -76,10 +76,15 @@ SHIELD_HREF_RE = re.compile(r"""href\s*=\s*["'][^"']*shield-kit""", re.I)
 # partner commission-rate list. No price token may be added or rewritten.
 ALLOWED_PRICE_REMOVALS = {
     # jan1-price-1128: the Paycheck Planner is $19.99 from Jan 1, 2027, so the $14.99 launch price text is removed from these four pages.
+    # Sites rebuild tiers drop the published $499 / $799 menu (and $1,499, whose
+    # $1 token is replaced by $1 from $1,500 in most files; sites/index.html keeps
+    # a net +3 $1 from more $1,500 mentions).
     "faq/index.html": Counter({"$14.99": 1}),
     "guides/biweekly-paycheck-budget-template/index.html": Counter({"$14.99": 1}),
     "guides/paycheck-to-paycheck-budget/index.html": Counter({"$14.99": 1}),
-    "start/index.html": Counter({"$14.99": 1}),
+    "sites/refund/index.html": Counter({"$499": 1, "$799": 1}),
+    "sites/index.html": Counter({"$499": 10, "$799": 8}),
+    "sites/assets/order.js": Counter({"$499": 1, "$799": 1}),
     "about.md": Counter({"$47": 1}),
     "affiliate-disclosure.html": Counter({"$2": 1}),
     # Follow-up SMALL 1117: drop the retired $11.99 Kids' Table + Gather & Play bundle price from the KT refund page.
@@ -96,6 +101,10 @@ ALLOWED_PRICE_REMOVALS = {
     # and half-letter $7.99 stay. The holiday catalog drops that same A4 price.
     "journal/2027/index.html": Counter({"$9.99": 5}),
     "tests/check_journal_storefront.py": Counter({"$9.99": 2}),
+    # Poster follow-ups 1208: the /start/ demo video img fallback alt now describes the light Bills sheet
+    # poster instead of repeating the video loop text (its sample $1,406.60, $1,321.60 and $200 stay in the
+    # video aria-label). PRICE_RE reads $1,406.60 and $1,321.60 as $1.
+    "start/index.html": Counter({"$14.99": 1}),
 }
 # The only buy.stripe.com change vs main is deleting the journal A4 payment link.
 JOURNAL_A4_LINK = "https://buy.stripe.com/14AfZg9yudqEfT74nZds409"
@@ -112,11 +121,13 @@ ALLOWED_PRICE_ADDITIONS = {
     "holiday/host-kit/index.html": None,
     # One-page shop: the ta-crosslink $4.99, travel-adventure and table-set entries
     # are on main now (the product pages became redirect stubs), so they were dropped.
-    # M-S65 sign-off pack: FAQ and Sites refund pages repeat already-live prices.
-    # $1 is PRICE_RE's match on $1,499 (the comma cuts the token). No product price changed.
-    # jan1-price-1128: main already carries these FAQ prices, so no price is added; only the $14.99 launch price is removed (see ALLOWED_PRICE_REMOVALS).
+    # Sites rebuild tiers: estimated starting prices about $1,500 / $3,000 / $5,000
+    # replace the live $499 / $799 / $1,499 menu. PRICE_RE cuts on the comma, so
+    # $1,500 is $1, $3,000 is $3, and $5,000 is $5.
     "faq/index.html": Counter(),
-    "sites/refund/index.html": Counter({"$149": 1}),
+    "sites/refund/index.html": Counter({"$3": 1, "$5": 1}),
+    "sites/index.html": Counter({"$1": 3, "$3": 9, "$5": 9}),
+    "sites/assets/order.js": Counter({"$3": 1, "$5": 1}),
 }
 ONE_PAGE_STUBS = {
     "shop/index.html",
@@ -384,6 +395,16 @@ def checkout_drift() -> tuple[list[str], list[str], list[str]]:
                 if set(PRICE_RE.findall(new)) - main_holiday_prices():
                     price_bad.append(name)
             continue
+        # Payday budget selector (/which-budget/, new page): routes to the 3 live product pages, so it carries no
+        # buy.stripe.com href and no form, and only the 3 live prices $4.99, $14.99 and $39.
+        if old_raw is None and name == "which-budget/index.html":
+            if STRIPE_RE.findall(new):
+                stripe_bad.append(name)
+            if set(PRICE_RE.findall(new)) - {"$4.99", "$14.99", "$39"}:
+                price_bad.append(name)
+            if FORM_RE.findall(new):
+                form_bad.append(name)
+            continue
         # feat/planner-2027: new 2027 Family Planner pages. Their only price is $9.99 and their Buy href
         # reads _data/planner_2027.yml (no literal buy.stripe.com href in the source).
         if old_raw is None and (name.startswith("planner/2027/") or name == "_data/planner_2027.yml"):
@@ -402,6 +423,24 @@ def checkout_drift() -> tuple[list[str], list[str], list[str]]:
                 stripe_bad.append(name)
             if set(PRICE_RE.findall(new)) - {"$14.99"}:
                 price_bad.append(name)
+            continue
+        # DRAFT Family of Four Weekly Budget page (/family-of-four-weekly-budget/, noindex, placeholders for the Stripe links): its two Payment Links only,
+        # and only its own $4.99 and $17.99 prices plus the cost estimates it prints from public price data.
+        if old_raw is None and name.startswith("family-of-four-weekly-budget/"):
+            if set(STRIPE_RE.findall(new)) - {"https://buy.stripe.com/8x2fZg262biw36l4nZds40m", "https://buy.stripe.com/28E6oGeSO0DScGV8Efds40n"}:
+                stripe_bad.append(name)
+            if set(PRICE_RE.findall(new)) - {"$4.99", "$8.44", "$17.99", "$51.49", "$69.43", "$236.50"}:
+                price_bad.append(name)
+            continue
+        # Family of Four Week 1 sample embed: official JFGPpm box, no prices, no Stripe.
+        if old_raw is None and name == "_includes/family-of-four-ml-embed.html":
+            if STRIPE_RE.findall(new):
+                stripe_bad.append(name)
+            if PRICE_RE.findall(new):
+                price_bad.append(name)
+            extra = set(FORM_RE.findall(new)) - {'data-form="JFGPpm"'}
+            if extra:
+                form_bad.append(name)
             continue
         # Optional planner signup include (feat/planner-email-capture-1125): one new MailerLite form token, no prices, no Stripe.
         if old_raw is None and name in {"_includes/paycheck-planner-signup.html", "_includes/paycheck-planner-ml-embed.html"}:
@@ -436,7 +475,32 @@ def checkout_drift() -> tuple[list[str], list[str], list[str]]:
             # Sales-page demo aria-label already has $1,406.60, $1,321.60 and $200;
             # PRICE_RE also matches $1 from $1,406.60. Allow tokens already on origin/main.
             planner_prices = planner_prices | set(PRICE_RE.findall(old_raw or ""))
-            if set(PRICE_RE.findall(new)) - planner_prices:
+            scan = new
+            if name == "paycheck-planner/index.html":
+                # Post-Promote phone fixes 1217 (replaces the 1216 sample line): allow exactly the approved sample line
+                # ("Check amount: $2,150.00" and "Bills total: $1,479.99", once each, on the one approved line), the
+                # approved delivery line and the approved free mini sheet link (#sample), and the one
+                # "Get the Paycheck Planner, $14.99" label on the phone first-screen button (already on origin/main).
+                # Anything else, including extra copies or changed figures, stays in the scan and is checked as before.
+                sample_line = '<p class="pp-admatch-example">Check amount: $2,150.00<br>Bills total: $1,479.99</p>'
+                delivery_line = '<p class="pp-admatch-delivery">After paying: Google Sheets copy link and Excel file. Open on a phone in the free Google Sheets app.</p>'
+                mini_link = '<p class="pp-admatch-mini"><a href="#sample">Get the free one-month mini sheet</a></p>'
+                label = "Get the Paycheck Planner, $19.99"
+                old_label = "Get the Paycheck Planner, $14.99"
+                if scan.count(sample_line) == 1 and scan.count("$2,150.00") == 1 and scan.count("$1,479.99") == 1:
+                    scan = scan.replace(sample_line, "", 1)
+                if scan.count(delivery_line) == 1:
+                    scan = scan.replace(delivery_line, "", 1)
+                if scan.count(mini_link) == 1:
+                    scan = scan.replace(mini_link, "", 1)
+                new_button = re.compile(r'<a [^>]*id="pp-buy-planner-admatch"[^>]*>' + re.escape(label) + r'</a>')
+                if scan.count('id="pp-buy-planner-admatch"') == 1:
+                    if len(new_button.findall(scan)) == 1 and new.count(label) in ((old_raw or "").count(label), (old_raw or "").count(old_label)):
+                        scan = new_button.sub("<a></a>", scan, count=1)
+                    else:
+                        # The new button is missing its exact label, or the label was added more than once.
+                        price_bad.append(name + " (phone first-screen button label)")
+            if set(PRICE_RE.findall(scan)) - planner_prices:
                 price_bad.append(name)
             if name != "paycheck-planner/sample/index.html" and FORM_RE.findall(new):
                 form_bad.append(name)
@@ -483,8 +547,23 @@ def checkout_drift() -> tuple[list[str], list[str], list[str]]:
             pass
         elif old_links != new_links:
             stripe_bad.append(name)
+        # Sites FAQ cost/words 1217: the approved first-year FAQ entry (sites/index.html, one exact line)
+        # adds exactly two "$1,500" and one "$89", prices the page already shows. Only that exact line,
+        # present once, and only when "$1,500" grew by exactly 2 and "$89" by exactly 1, is left out of
+        # the price scan. Anything else, including extra copies, changed figures or other price changes,
+        # stays in the scan and is checked as before.
+        price_new = new
+        if name == "sites/index.html":
+            sites_faq_first_year = '  <details id="faq-first-year"><summary>What will I pay in the first year?</summary><p>It depends on the package and whether you add Site Care. Here are two examples using the estimated starting prices on this page. Refresh on its own is estimated starting at about $1,500 one-time. If you skip Site Care, you get the files and simple hosting steps. Refresh with Site Care is estimated starting at about $1,500 one-time, then $89/mo, month to month, starting at launch. You can cancel Site Care by email. The final price is set after we agree on the scope in writing. Your homepage mockup is free.</p></details>'
+            sites_89 = re.compile(r"\$89(?![\d,.])")
+            if (
+                price_new.count(sites_faq_first_year) == 1
+                and price_new.count("$1,500") == old.count("$1,500") + 2
+                and len(sites_89.findall(price_new)) == len(sites_89.findall(old)) + 1
+            ):
+                price_new = price_new.replace(sites_faq_first_year, "", 1)
         old_prices = Counter(PRICE_RE.findall(old))
-        new_prices = Counter(PRICE_RE.findall(new))
+        new_prices = Counter(PRICE_RE.findall(price_new))
         allowed_removed = ALLOWED_PRICE_REMOVALS.get(name, Counter())
         # Journal hero-cover swap (page-1 image only): prices already match main,
         # so do not require the historical A4 $9.99 deletions that already landed.

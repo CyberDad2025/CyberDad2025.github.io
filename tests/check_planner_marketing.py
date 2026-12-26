@@ -36,7 +36,7 @@ LOST = "Lost your files? Email ruel@getcyberdadkit.com with your receipt and we'
 DASH = re.compile(r"[\u2014\u2013]")
 
 # ---- Buy above the fold: markup order (hero is the first section in main; Buy comes before image, sample link, trust row)
-for name, h, btn in (("sales", sales, "pp-buy-planner"), ("bundle", bundle, "pp-buy-bundle"), ("sample", sample, "pp-buy-planner")):
+for name, h, btn in (("sales", sales, "pp-buy-planner"), ("bundle", bundle, "pp-buy-bundle")):
     main = h[h.index('<main id="main"'):]
     check(main.index('class="pp-hero"') < main.index('id="%s"' % btn) < main.index("</section>"), f"[{name}] the Buy button ({btn}) is inside the first hero section")
     hero = main[:main.index("</section>")]
@@ -44,6 +44,13 @@ for name, h, btn in (("sales", sales, "pp-buy-planner"), ("bundle", bundle, "pp-
     check(b < hero.find("<img") or "<img" not in hero, f"[{name}] Buy comes before any hero image")
     check("sample/" not in hero[:b] and "Free sample" not in hero[:b], f"[{name}] no free sample link in the hero at or above the Buy button")
     check("pp-trust" not in hero[:b], f"[{name}] trust row sits after the Buy button")
+# Page fixes 1208 S-1: the sample hero no longer has a paid Buy button; its first action is the free #signup anchor.
+sm_main = sample[sample.index('<main id="main"'):]
+sm_hero = sm_main[:sm_main.index("</section>")]
+check('<p><a class="pp-btn" href="#signup">Send me the free sheet</a></p>' in sm_hero, "[sample] the hero button is the free path anchor to #signup (S-1)")
+check('id="signup"' in sample and sample.index('class="pp-hero"') < sample.index('id="signup"'), "[sample] the #signup section exists below the hero")
+check("pp-buy-planner" not in sample and "stripe_url_planner" not in sample and 'id="checkout"' not in sample, "[sample] no paid Buy button or Stripe href on the sample page (S-1)")
+check('<p><a class="pp-btn pp-btn-alt" href="/paycheck-planner/">See the Paycheck Planner</a></p>' in sample[sample.index('id="next-title"'):], "[sample] the lower Want the full year section keeps the link to the product page")
 check(pos(sales, 'id="checkout"') < pos(sales, 'class="pp-price-note"') < pos(sales, 'id="pp-trust"') < pos(sales, 'id="pp-sample-line"'),
       "[sales] order: Buy, price note, trust row, then the free sample link")
 check(pos(bundle, 'id="checkout"') < pos(bundle, 'id="pp-trust"') < pos(bundle, 'id="pp-sample-line"'), "[bundle] order: Buy, trust row, then the free sample link")
@@ -57,7 +64,7 @@ for n, h in (("sales", sales), ("bundle", bundle), ("sample", sample)):
         want = {"planner": "{{ pp.stripe_url_planner }}", "bundle": "{{ pp.stripe_url_bundle }}"}[m.group(2)]
         check(m.group(1) == want, f"[{n}] data-pp-ref={m.group(2)} Buy href reads the yml value")
     check("buy.stripe.com" not in h and "checkout.stripe.com" not in h, f"[{n}] hardcodes no Stripe URL")
-check(bool(re.search(r"data-pp-ref=\"planner\"", sales)) and bool(re.search(r"data-pp-ref=\"bundle\"", bundle)) and bool(re.search(r"data-pp-ref=\"planner\"", sample)), "planner Buy buttons on sales and sample, bundle Buy on bundle, all carry data-pp-ref")
+check(bool(re.search(r"data-pp-ref=\"planner\"", sales)) and bool(re.search(r"data-pp-ref=\"bundle\"", bundle)) and 'data-pp-ref="' not in sample, "planner Buy buttons on sales, bundle Buy on bundle, carry data-pp-ref; sample has no Buy button (S-1)")
 
 # ---- price note, trust row, badge
 check(vis(sales).count(PRICE_NOTE) == 1 and "pp-intro-note" not in sales and "Intro price" not in vis(sales), "[sales] one price note, no separate intro line")
@@ -82,20 +89,21 @@ DEMO_ARIA = (
 )
 NFA_FAQ = "No. It is a planning tool for your own numbers. It is not financial, tax or legal advice."
 NFA_FOOT = "Paycheck Planner is a budgeting tool, not financial advice."
-check(sales.count("<video") == 1 and bundle.count("<video") == 0 and sample.count("<video") == 0 and refund.count("<video") == 0,
-      "[sales] one demo video on the sales page only")
+check(sales.count("<video") == 2 and sales.count('id="pp-phone-proof-video"') == 1 and bundle.count("<video") == 0 and sample.count("<video") == 0 and refund.count("<video") == 0,
+      "[sales] demo video plus the GA-5 phone proof video on the sales page only")
 vm = re.search(r"(?s)<video\b([^>]*)>(.*?)</video>", sales)
 vattrs, vinner = (vm.group(1), vm.group(2)) if vm else ("", "")
 check(bool(vm) and 'id="pp-page-demo-video"' in vattrs and 'data-pp-video' in vattrs, "[sales] demo video has id and data-pp-video")
 check(all(a in vattrs.split() or a in vattrs for a in ("autoplay", "muted", "loop", "playsinline")) and 'preload="none"' in vattrs,
       "[sales] video has autoplay muted loop playsinline preload=none")
-check('poster="/paycheck-planner/assets/page-paycheck-planner-demo-poster.webp"' in vattrs, "[sales] video poster is the webp still")
+check('poster="/paycheck-planner/assets/page-paycheck-planner-demo-poster-light.webp"' in vattrs, "[sales] video poster is the light webp poster")
 check('data-src="/paycheck-planner/assets/page-paycheck-planner-demo.mp4"' in vattrs and re.search(r"\ssrc=", vattrs) is None,
       "[sales] MP4 is in data-src only (no src), so the poster can paint first")
 check('width="1920"' in vattrs and 'height="1080"' in vattrs, "[sales] video has explicit 1920x1080 to avoid layout shift")
 check(f'aria-label="{DEMO_ARIA}"' in vattrs, "[sales] video aria-label describes the sheet, sample numbers and leftover update")
-check(f'<img src="/paycheck-planner/assets/page-paycheck-planner-demo-poster.webp" width="1920" height="1080" alt="{DEMO_ARIA}">' in vinner,
-      "[sales] PNG poster fallback uses the same descriptive alt")
+POSTER_ALT = "The Bills sheet: each bill with its amount, due day of the month, autopay and active settings, with made-up sample numbers."
+check(f'<img src="/paycheck-planner/assets/page-paycheck-planner-demo-poster-light.webp" width="1920" height="1080" alt="{POSTER_ALT}">' in vinner,
+      "[sales] light poster img fallback alt describes the Bills sheet poster")
 demo = sales[sales.index('id="pp-page-demo"'):sales.index('id="previews"')]
 hero_img_at = sales.index('paycheck-planner-dashboard-600.webp')
 video_at = sales.index('id="pp-page-demo-video"')
@@ -124,8 +132,12 @@ check(DEMO_POSTER.is_file() and hashlib.sha256(DEMO_POSTER.read_bytes()).hexdige
       "demo poster webp is the Video Producer file (sha256 27c2702a...)")
 check(DEMO_PNG.is_file() and hashlib.sha256(DEMO_PNG.read_bytes()).hexdigest() == "a2fb0f138dfa2d98b26060fb16a8eef86c24ece8f9474a428fa21bd28b90c42f",
       "demo poster PNG fallback is the Video Producer file (sha256 a2fb0f13...)")
-STILLS = [("still-1-paycheck-plan", "ec7f7d46", 1600, 744, "Paycheck Plan"), ("still-2-bills", "02e55734", 1600, 656, "Bills"),
-          ("still-3-sinking-funds", "7d784daf", 1600, 659, "Sinking Funds"), ("still-4-savings-goals", "ed1e6a09", 1600, 854, "Savings Goals")]
+STILLS = [("still-1-paycheck-plan", "ec7f7d46", 1600, 744, "Paycheck Plan"), ("still-2-bills", "02e55734", 1600, 656, "Bills")]
+# Page fixes 1208 P-4: previews 3 and 4 are base planner stills (This Paycheck in a phone frame, Bill Calendar month grid).
+# The Plus Bundle still files stay in the repo; they are just no longer shown in #previews.
+NEW_PREVIEWS = [("paycheck-planner-this-paycheck-phone", 622, 1681, "This Paycheck", "This Paycheck, sample numbers."),
+                ("paycheck-planner-bill-calendar-month", 1573, 1439, "Bill Calendar", "Bill Calendar, sample numbers.")]
+PLUS_STILLS = [("still-3-sinking-funds", "7d784daf"), ("still-4-savings-goals", "ed1e6a09")]
 prev = sales[sales.index('id="previews"'):sales.index('id="problem"')]
 check(prev.count("<img") == 4 and sales.index('id="previews"') > sales.index('id="pp-buy-planner"'), "[sales] four preview stills, after the hero Buy")
 for n, sha, w, h, sheet in STILLS:
@@ -134,6 +146,19 @@ for n, sha, w, h, sheet in STILLS:
     t = tagm.group(0) if tagm else ""
     check(f.is_file() and hashlib.sha256(f.read_bytes()).hexdigest().startswith(sha), f"still {n} is the Video Producer file (sha256 {sha}...)")
     check(f'width="{w}" height="{h}"' in t and 'loading="lazy"' in t and re.search(r'alt="[^"]*%s sheet[^"]*sample numbers' % sheet, t) is not None, f"[sales] {n}: width/height, lazy, alt names the {sheet} sheet and says sample numbers")
+for n, w, h, sheet, cap in NEW_PREVIEWS:
+    f = DIR / "assets" / f"{n}.webp"
+    tagm = re.search(r'<img src="/paycheck-planner/assets/%s\.webp"[^>]*>' % n, prev)
+    t = tagm.group(0) if tagm else ""
+    check(f.is_file(), f"preview image {n} exists")
+    check(f'width="{w}" height="{h}"' in t and 'loading="lazy"' in t and re.search(r'alt="[^"]*%s[^"]*sample numbers' % sheet, t) is not None, f"[sales] {n}: width/height, lazy, alt names {sheet} and says sample numbers")
+    check(f'<figcaption class="pp-small">{cap}</figcaption>' in prev, f"[sales] {n}: caption is {cap!r}")
+for n, sha in PLUS_STILLS:
+    f = DIR / "assets" / f"paycheck-planner-{n}.webp"
+    check(f.is_file() and hashlib.sha256(f.read_bytes()).hexdigest().startswith(sha), f"Plus Bundle still {n} file is kept (sha256 {sha}...)")
+    check(f"paycheck-planner-{n}.webp" not in prev, f"[sales] Plus Bundle still {n} is no longer shown in #previews (P-4)")
+check(prev.index("still-1-paycheck-plan") < prev.index("still-2-bills") < prev.index("paycheck-planner-this-paycheck-phone") < prev.index("paycheck-planner-bill-calendar-month"),
+      "[sales] preview order: Paycheck Plan, Bills, This Paycheck (phone), Bill Calendar")
 
 # ---- Lost your files line and delivered page
 for n, h in (("sales", sales), ("bundle", bundle), ("delivered", delivered)):
@@ -151,11 +176,11 @@ BASE = subprocess.run(["git", "merge-base", "HEAD", "origin/main"], cwd=ROOT, ca
 # The sample page head, and the shared nav on all three pages, stay unchanged here.
 for n, pth in (("sample", "sample/index.html"),):
     d = subprocess.run(["git", "diff", BASE, "--", f"paycheck-planner/{pth}"], cwd=ROOT, capture_output=True, text=True).stdout
-    touched = [l for l in d.splitlines() if l[:1] in "+-" and l[:3] not in ("+++", "---") and re.search(r"<(title|meta|link|script type=\"application/ld\+json)|pp-nav|<li><a href=\"/(?:paycheck-planner/[^\"]*|contact/)\">(?:Paycheck Planner|Free sample|Plus Bundle|FAQ|Refund|Contact)</a></li>", l)]
+    touched = [l for l in d.splitlines() if l[:1] in "+-" and l[:3] not in ("+++", "---") and re.search(r"<(title|meta|link|script type=\"application/ld\+json)|(?<![-\w])pp-nav(?![-\w])|<li><a href=\"/(?:paycheck-planner/[^\"]*|contact/)\">(?:Paycheck Planner|Free sample|Plus Bundle|FAQ|Refund|Contact)</a></li>", l)]
     check(not touched, f"[{n}] no head, meta, schema or nav lines changed vs the merge base with origin/main ({touched[:2]})")
 for n, pth in (("sales", "index.html"), ("bundle", "bundle/index.html")):
     d = subprocess.run(["git", "diff", BASE, "--", f"paycheck-planner/{pth}"], cwd=ROOT, capture_output=True, text=True).stdout
-    nav_touched = [l for l in d.splitlines() if l[:1] in "+-" and l[:3] not in ("+++", "---") and re.search(r"pp-nav|<li><a href=\"/(?:paycheck-planner/[^\"]*|contact/)\">(?:Paycheck Planner|Free sample|Plus Bundle|FAQ|Refund|Contact)</a></li>", l)]
+    nav_touched = [l for l in d.splitlines() if l[:1] in "+-" and l[:3] not in ("+++", "---") and re.search(r"(?<![-\w])pp-nav(?![-\w])|<li><a href=\"/(?:paycheck-planner/[^\"]*|contact/)\">(?:Paycheck Planner|Free sample|Plus Bundle|FAQ|Refund|Contact)</a></li>", l)]
     check(not nav_touched, f"[{n}] nav lines unchanged vs the merge base with origin/main ({nav_touched[:2]})")
 
 # ---- attribution wiring (source level; tests/check_planner_marketing_browser.py proves the behavior)
@@ -202,7 +227,8 @@ if SITE:
     def built(p): return rd(SITE / p / "index.html")
     bs, bb, bm = built("paycheck-planner"), built("paycheck-planner/bundle"), built("paycheck-planner/sample")
     check(f'id="pp-buy-planner" href="{planner_url}"' in bs and f'id="pp-buy-bundle" href="{bundle_url}"' in bs, "[built sales] Buy hrefs equal the yml values")
-    check(f'id="pp-buy-bundle" href="{bundle_url}"' in bb and f'id="pp-buy-planner" href="{planner_url}"' in bm, "[built bundle, sample] Buy hrefs equal the yml values")
+    check(f'id="pp-buy-bundle" href="{bundle_url}"' in bb, "[built bundle] Buy href equals the yml value")
+    check('<a class="pp-btn" href="#signup">Send me the free sheet</a>' in bm and not re.search(r'<a [^>]*href="https://(buy|checkout)\.stripe\.com', bm), "[built sample] hero button is the free #signup anchor and the page has no Stripe Buy link (S-1)")
     check(not re.search(r'href="/[^"]*[?&]utm_', bs + bb + bm + built("paycheck-planner/delivered")), "[built] internal links carry no UTM")
     check(not re.search(r"drive\.google|docs\.google", built("paycheck-planner/delivered")), "[built delivered] no Drive or Docs link")
     sm = rd(SITE / "sitemap.xml")

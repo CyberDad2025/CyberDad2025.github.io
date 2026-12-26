@@ -21,7 +21,7 @@
   }
 
   // 1. view_item on the sales page (and the bundle page).
-  if (page === 'sales') {
+  if (page === 'sales' && !window.__ppViewItemHead) {
     send('view_item', { currency: 'USD', value: PRODUCTS.planner.price, items: [item('planner', 'paycheck-planner'), item('bundle', 'paycheck-planner')] });
   } else if (page === 'bundle') {
     send('view_item', { currency: 'USD', value: PRODUCTS.bundle.price, items: [item('bundle', 'paycheck-planner-bundle')] });
@@ -73,12 +73,30 @@
   try {
     var stickyBar = document.getElementById('pp-sticky');
     var heroBuy = document.getElementById('pp-buy-planner');
+    var admatchBuy = document.getElementById('pp-buy-planner-admatch');
+    if (admatchBuy && admatchBuy.getClientRects().length) heroBuy = admatchBuy;
     if (stickyBar && heroBuy && 'IntersectionObserver' in window) {
       new IntersectionObserver(function (entries) {
         var show = entries[0].intersectionRatio < 0.99;
         stickyBar.hidden = !show;
         document.body.classList.toggle('pp-has-sticky', show);
       }, { root: null, threshold: [0, 0.99, 1] }).observe(heroBuy);
+    }
+  } catch (err) {}
+
+  // 1d. Hide the sticky Buy bar while the "One-time USD price, US and Canada customers only" note ([data-pp-price-note], under the
+  // Plus Bundle button) is on screen, so the bar never covers it. The class pp-sticky-hidden fades the bar out (CSS, phones only) and
+  // aria-hidden is set while it is hidden. The bar shows again as soon as the note is off screen. No JS or no IntersectionObserver:
+  // nothing changes, the bar behaves as in 1c.
+  try {
+    var stickyBar2 = document.getElementById('pp-sticky');
+    var priceNote = document.querySelector('[data-pp-price-note]');
+    if (stickyBar2 && priceNote && 'IntersectionObserver' in window) {
+      new IntersectionObserver(function (entries) {
+        var noteOnScreen = entries[entries.length - 1].isIntersecting;
+        stickyBar2.classList.toggle('pp-sticky-hidden', noteOnScreen);
+        if (noteOnScreen) { stickyBar2.setAttribute('aria-hidden', 'true'); } else { stickyBar2.removeAttribute('aria-hidden'); }
+      }, { root: null, threshold: 0 }).observe(priceNote);
     }
   } catch (err) {}
 

@@ -47,6 +47,35 @@ sitemap: true
 <meta name="theme-color" content="#2d1048">
 <link rel="stylesheet" href="/paycheck-planner/assets/paycheck-planner.css">
 <link rel="stylesheet" href="/paycheck-planner/assets/paycheck-planner-bright.css">
+<style>
+.pp-admatch { display: none; }
+@media (max-width: 759px) {
+  html.pp-bright body.pp .pp-admatch { display: block; background: var(--pp-warm-2); border: 2px solid var(--pp-navy); border-radius: 1rem; box-shadow: 3px 3px 0 var(--pp-coral); margin: .3rem 0 0; padding: .55rem .6rem .75rem; text-align: center; }
+  html.pp-bright body.pp .pp-admatch-label { display: inline-block; margin: 0 0 .35rem; background: var(--pp-yellow); color: var(--pp-navy); border: 2px solid var(--pp-navy); border-radius: 999px; font-weight: 800; font-size: .78rem; padding: .1rem .6rem; }
+  html.pp-bright body.pp .pp-admatch-example { margin: 0 0 .55rem; color: var(--pp-navy); font-weight: 800; font-size: 1.12rem; line-height: 1.35; }
+  html.pp-bright body.pp .pp-admatch .pp-btn { display: block; width: 100%; min-height: 56px; font-size: 1.08rem; padding: .7rem .5rem; }
+  html.pp-bright body.pp .pp-admatch-delivery { margin: .5rem 0 0; color: var(--pp-ink); font-size: .84rem; line-height: 1.3; }
+  html.pp-bright body.pp .pp-admatch-mini { margin: .3rem 0 0; font-size: .88rem; line-height: 1.3; }
+  html.pp-bright body.pp .pp-admatch-mini a { display: inline-block; padding: .3rem .2rem; color: var(--pp-navy); font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
+}
+  html.pp-bright body.pp #pp-phone-proof { margin-top: 1.6rem; padding-top: 1.2rem; border-top: 2px solid var(--pp-navy); }
+  html.pp-bright body.pp #pp-phone-proof h3 { margin: 0 0 .6rem; color: var(--pp-navy); font-size: 1.35rem; line-height: 1.15; }
+  html.pp-bright body.pp #pp-phone-proof .pp-phone-proof-shot { margin: .8rem auto 0; text-align: center; }
+  html.pp-bright body.pp #pp-phone-proof .pp-phone-proof-video { display: block; width: 100%; max-width: 20rem; height: auto; aspect-ratio: 9 / 16; margin: 0 auto; border-radius: 1.2rem; background: #0f1b33; }
+  @media (prefers-reduced-motion: reduce) { html.pp-bright body.pp #pp-phone-proof .pp-phone-proof-video { pointer-events: none; } }
+.pp-compare { display: grid; grid-template-columns: 1fr; gap: .8rem; }
+.pp-compare-card { display: flex; flex-direction: column; margin: 0; }
+.pp-compare-card h3 { margin: 0 0 .3rem; }
+.pp-compare-price { margin: 0 0 .4rem; }
+.pp-compare-card > p:not(.pp-compare-price) { margin: 0 0 .2rem; }
+.pp-compare-card .pp-list { margin: .2rem 0 .6rem; }
+.pp-compare-buy, .pp-compare-card > p:has(#pp-buy-bundle) { margin: auto 0 0; }
+.pp-compare-card .pp-btn { display: block; width: 100%; text-align: center; box-sizing: border-box; }
+.pp-compare-note { margin: .6rem 0 0; }
+@media (min-width: 760px) {
+  .pp-compare { grid-template-columns: 1fr 1fr; gap: 1rem; align-items: stretch; }
+}
+</style>
 {% include ga4.html %}
 </head>
 <body class="pp" data-pp-page="sales">
@@ -67,21 +96,33 @@ sitemap: true
   </div>
 </header>
 <main id="main" class="pp-main">
+  <div class="pp-admatch" id="pp-admatch" role="region" aria-label="Sample numbers">
+    <p class="pp-admatch-label">Sample numbers</p>
+    <p class="pp-admatch-example">Check amount: $2,150.00<br>Bills total: $1,479.99</p>
+    <a class="pp-btn" id="pp-buy-planner-admatch" href="{{ pp.stripe_url_planner }}" data-list-id="paycheck-planner-admatch" data-product="Paycheck Planner" data-price="{{ pp.price_planner }}" data-pp-ref="planner">Get the Paycheck Planner, $19.99</a>
+    <p class="pp-admatch-delivery">After paying: Google Sheets copy link and Excel file. Open on a phone in the free Google Sheets app.</p>
+  </div>
   <section class="pp-hero" aria-labelledby="product-title">
     <div class="pp-hero-copy">
       <h1 id="product-title">Know which bills your next paycheck covers.</h1>
-      <p class="pp-lede">See your next paycheck, the bills it pays and what is left after, all in one view (sample numbers shown). Type your paychecks and bills once, and you'll know what each check has to pay and whether you can afford the next thing on your list before you buy it.</p>
+      <p class="pp-lede"><span class="pp-lede-first">Your monthly numbers look fine.</span><span class="pp-lede-rest"> So why is there a week every month where you are watching the bank app? Because bills care about dates, not monthly totals. The Paycheck Planner shows your next paycheck, the bills it pays and what is left after, all in one view (sample numbers shown).</span></p>
       <ul class="pp-stack" id="pp-value-stack" aria-label="What you get">
         <li><strong>See what is left after bills</strong> on every paycheck.</li>
         <li><strong>Catch a short check weeks ahead.</strong> A red SHORT flag tells you which check will not stretch.</li>
+        <li><strong>Ask "Can I afford it?"</strong> Type a price and a date and get YES, YES using your cushion, NOT YET, or NOT IN THIS PLAN.</li>
         <li><strong>Instant download</strong> right after you pay. Works in Google Sheets and Excel, and it opens on your phone in the free Google Sheets app.</li>
         <li><strong>One payment, no subscription.</strong> Nothing links to your bank.</li>
       </ul>
-      <p class="pp-urgency" id="pp-urgency">Set it up before your next payday. Start 2027 knowing which bills each check covers.</p>
+      <p class="pp-small">Works on your phone and your computer. On a phone, use the free Google Sheets app. On a computer, use Google Sheets or Excel.</p>
+      <p class="pp-urgency" id="pp-urgency">Set it up in a few minutes, before your next payday. Start 2027 knowing which bills each check covers.</p>
       <div id="checkout">
         <a class="pp-btn" id="pp-buy-planner" href="{{ pp.stripe_url_planner }}" data-list-id="paycheck-planner" data-product="Paycheck Planner" data-price="{{ pp.price_planner }}" data-pp-ref="planner">Get the Paycheck Planner, $19.99</a>
       </div>
       <p class="pp-small pp-checkout-line" id="pp-checkout-line">Checkout asks for your email and card details.</p>
+      <div class="pp-objection" id="pp-objection">
+        <p>Do I need Excel? No. It works in Google Sheets with a free Google account, and in Excel. Both versions are included.</p>
+        <p>Does it connect to my bank? No. Nothing is linked and no login is shared. You type your numbers, so they stay private.</p>
+      </div>
       <p class="pp-refund-line" id="pp-refund-line">You may request a full refund for any reason within 7 days of your purchase date. <a href="/paycheck-planner/refund/">See the refund policy</a>.</p>
       <p class="pp-price-note">The price is $19.99, one-time, in USD. Google Sheets and Excel. Instant download. US and Canada customers only. Nothing is shipped.</p>
       <ul class="pp-trust" id="pp-trust" aria-label="Why you can buy with confidence">
@@ -105,18 +146,39 @@ sitemap: true
       <p>Sample numbers are already filled in, so you can see how it works before you type anything.</p>
     </div>
   </section>
+  <section class="pp-section" id="who" aria-labelledby="who-title">
+    <h2 id="who-title">Who it is for</h2>
+    <figure class="pp-photo pp-photo-side" id="pp-photo-reading"><img src="/paycheck-planner/assets/pp-photo-reading-400.webp" width="400" height="600" loading="lazy" decoding="async" alt=""></figure>
+    <ul class="pp-list">
+      <li>You get paid every 2 weeks, weekly, twice a month or monthly</li>
+      <li>You know roughly what you make and what you owe, but not which check pays what</li>
+      <li>You want a clear answer before you say yes to a purchase</li>
+      <li>You would rather spend a few minutes once than check the bank app every day</li>
+    </ul>
+    <p>Not a fit if you want bank syncing or an app. This is a private spreadsheet. Your numbers stay in your own Google account or on your own computer.</p>
+  </section>
   <figure class="pp-photo pp-photo-wide" id="pp-photo-kitchen"><img src="/paycheck-planner/assets/pp-photo-kitchen-coffee-960.webp" width="960" height="640" loading="lazy" decoding="async" alt=""></figure>
   <section class="pp-section" id="pp-page-demo" aria-labelledby="pp-demo-title">
     <h2 id="pp-demo-title">See a paycheck update</h2>
     <p>A silent loop of the Paycheck Planner with sample numbers. Take-home pay is entered on Settings, the Paycheck Plan shows what is left, a phone bill is added, and what is left on the second paycheck updates. The second paycheck includes a one-time column.</p>
     <figure class="pp-shot pp-demo-shot">
       <div class="pp-shot-frame">
-        <video id="pp-page-demo-video" class="pp-demo-video" data-pp-video muted autoplay loop playsinline preload="none" data-src="/paycheck-planner/assets/page-paycheck-planner-demo.mp4" width="1920" height="1080" poster="/paycheck-planner/assets/page-paycheck-planner-demo-poster.webp" aria-label="Silent loop of the Paycheck Planner with sample numbers. Settings shows usual take-home pay entered. The Paycheck Plan then shows what is left. A phone bill is added, and what is left on the second paycheck updates from $1,406.60 to $1,321.60. The second paycheck includes a $200 one-time column.">
-          <img src="/paycheck-planner/assets/page-paycheck-planner-demo-poster.webp" width="1920" height="1080" alt="Silent loop of the Paycheck Planner with sample numbers. Settings shows usual take-home pay entered. The Paycheck Plan then shows what is left. A phone bill is added, and what is left on the second paycheck updates from $1,406.60 to $1,321.60. The second paycheck includes a $200 one-time column.">
+        <video id="pp-page-demo-video" class="pp-demo-video" data-pp-video muted autoplay loop playsinline preload="none" data-src="/paycheck-planner/assets/page-paycheck-planner-demo.mp4" width="1920" height="1080" poster="/paycheck-planner/assets/page-paycheck-planner-demo-poster-light.webp" aria-label="Silent loop of the Paycheck Planner with sample numbers. Settings shows usual take-home pay entered. The Paycheck Plan then shows what is left. A phone bill is added, and what is left on the second paycheck updates from $1,406.60 to $1,321.60. The second paycheck includes a $200 one-time column.">
+          <img src="/paycheck-planner/assets/page-paycheck-planner-demo-poster-light.webp" width="1920" height="1080" alt="The Bills sheet: each bill with its amount, due day of the month, autopay and active settings, with made-up sample numbers.">
         </video>
       </div>
       <figcaption class="pp-small">Silent loop with sample numbers.</figcaption>
     </figure>
+    <div class="pp-phone-proof" id="pp-phone-proof">
+      <h3 id="pp-phone-proof-title">See it on a phone</h3>
+      <p>A silent 8-second loop of the Paycheck Planner, shown in a phone frame, with made-up sample numbers. This Paycheck shows the next payday, the check amount, the bills this check pays and what is left after bills. The loop then shows the Paycheck Plan, with the bills each check pays and what is left on each one.</p>
+      <figure class="pp-shot pp-phone-proof-shot">
+        <video id="pp-phone-proof-video" class="pp-phone-proof-video" data-pp-video muted autoplay loop playsinline preload="none" data-src="/paycheck-planner/assets/paycheck-planner-phone-proof-vertical.mp4" width="1080" height="1920" poster="/paycheck-planner/assets/paycheck-planner-phone-proof-poster.webp" aria-label="Silent vertical loop of the Paycheck Planner in a phone frame, with made-up sample numbers. This Paycheck shows the next payday, the check amount, the bills this check pays and what is left after bills. Then the Paycheck Plan shows the bills each check pays and what is left on each one.">
+          <img src="/paycheck-planner/assets/paycheck-planner-phone-proof-poster.webp" width="720" height="1280" alt="The This Paycheck tab in a phone frame: next payday, check amount, the bills this check pays and what is left after bills, with made-up sample numbers.">
+        </video>
+        <figcaption class="pp-small">Shown in a phone frame, with sample numbers. On a phone, open it in the free Google Sheets app.</figcaption>
+      </figure>
+    </div>
   </section>
   {% include what-buyers-say.html %}
   <section class="pp-section" id="previews" aria-labelledby="previews-title">
@@ -124,8 +186,8 @@ sitemap: true
     <div class="pp-previews">
       <figure class="pp-shot pp-preview"><img src="/paycheck-planner/assets/paycheck-planner-still-1-paycheck-plan.webp" width="1600" height="744" loading="lazy" decoding="async" alt="The Paycheck Plan sheet: one row per paycheck with the bills it pays, living money, what is left, a running balance and a Covered status, with made-up sample numbers."><figcaption class="pp-small">Paycheck Plan, sample numbers.</figcaption></figure>
       <figure class="pp-shot pp-preview"><img src="/paycheck-planner/assets/paycheck-planner-still-2-bills.webp" width="1600" height="656" loading="lazy" decoding="async" alt="The Bills sheet: each bill with its amount, due day of the month, autopay and active settings, with made-up sample numbers."><figcaption class="pp-small">Bills, sample numbers.</figcaption></figure>
-      <figure class="pp-shot pp-preview"><img src="/paycheck-planner/assets/paycheck-planner-still-3-sinking-funds.webp" width="1600" height="659" loading="lazy" decoding="async" alt="The Sinking Funds sheet: yearly costs with when each is due, money saved so far and the amount to set aside per paycheck, with made-up sample numbers."><figcaption class="pp-small">Sinking Funds (Paycheck Planner Plus Bundle), sample numbers.</figcaption></figure>
-      <figure class="pp-shot pp-preview"><img src="/paycheck-planner/assets/paycheck-planner-still-4-savings-goals.webp" width="1600" height="854" loading="lazy" decoding="async" alt="The Savings Goals sheet: each goal with its target, target date, money saved, paychecks left and the amount to set aside per paycheck, with made-up sample numbers."><figcaption class="pp-small">Savings Goals (Paycheck Planner Plus Bundle), sample numbers.</figcaption></figure>
+      <figure class="pp-shot pp-preview pp-preview-phone"><img src="/paycheck-planner/assets/paycheck-planner-this-paycheck-phone.webp" width="622" height="1681" loading="lazy" decoding="async" alt="The This Paycheck tab shown on a phone: next payday, check amount, the bills this check pays, left after bills and a heads-up, with made-up sample numbers."><figcaption class="pp-small">This Paycheck, sample numbers.</figcaption></figure>
+      <figure class="pp-shot pp-preview"><img src="/paycheck-planner/assets/paycheck-planner-bill-calendar-month.webp" width="1573" height="1439" loading="lazy" decoding="async" alt="The Bill Calendar sheet: the November 2026 month grid with bills and autopay labels on some days and a payday marked on November 27, with made-up sample numbers."><figcaption class="pp-small">Bill Calendar, sample numbers.</figcaption></figure>
     </div>
     <p class="pp-cta pp-cta-mid"><a class="pp-btn" id="pp-buy-planner-2" href="{{ pp.stripe_url_planner }}" data-list-id="paycheck-planner-previews" data-product="Paycheck Planner" data-price="{{ pp.price_planner }}" data-pp-ref="planner">Get the Paycheck Planner, $19.99</a></p>
     <p class="pp-small pp-cta-note">Instant download. You may request a full refund for any reason within 7 days of your purchase date.</p>
@@ -133,12 +195,14 @@ sitemap: true
   <section class="pp-section" id="problem" aria-labelledby="problem-title">
     <h2 id="problem-title">Why the month looks fine and one week does not</h2>
     <p>Your monthly numbers look fine. You make enough. So why is there a week every month where you are watching the bank app and hoping nothing else comes out?</p>
-    <p>Because bills do not care about monthly totals. They care about dates. When rent, the car payment and insurance all land before your second paycheck, the first check comes up short, even in a month where you have money left over.</p>
-    <p><strong>Most budgets show the month. The Paycheck Planner shows each paycheck.</strong></p>
+    <p>Because bills do not care about monthly totals. They care about dates.</p>
+    <p class="pp-sample-note">A made-up example: you are paid $1,400 every other Friday, on the 23rd and again on the 6th. Rent of $1,100 is due on the 1st and the car payment of $320 on the 3rd, so the check on the 23rd has to cover both: $1,420 from a $1,400 check. On paper the month has room. That one check is $20 short.</p>
+    <p><strong>Most budgets show the month. The Paycheck Planner shows each paycheck, so that check shows up as a red SHORT flag before it happens.</strong></p>
+    <p class="pp-small">(Sample numbers, not real figures.)</p>
   </section>
   <section class="pp-section" id="what-it-does" aria-labelledby="does-title">
     <h2 id="does-title">What it does for you</h2>
-    <figure class="pp-photo pp-photo-side" id="pp-photo-phone"><img src="/paycheck-planner/assets/pp-photo-phone-342.webp" width="342" height="660" loading="lazy" decoding="async" alt=""></figure>
+    <figure class="pp-photo pp-photo-side" id="pp-photo-phone"><img src="/paycheck-planner/assets/paycheck-planner-this-paycheck-phone.webp" width="622" height="1681" loading="lazy" decoding="async" alt="The This Paycheck tab shown on a phone: next payday, check amount, the bills this check pays, left after bills and a heads-up, with made-up sample numbers."></figure>
     <ul class="pp-list">
       <li><strong>See your next paycheck's job before it hits.</strong> The Dashboard names the bills it has to pay and the amount left after.</li>
       <li><strong>Catch a short check weeks ahead.</strong> A red SHORT flag and a heads-up line tell you which check will not stretch, so you can move a due date or set money aside while there is still time.</li>
@@ -166,14 +230,27 @@ sitemap: true
         <li>Delivered as a Google Sheets copy link and an Excel (.xlsx) file</li>
       </ul>
     </div>
-    <p class="pp-cta pp-cta-mid"><a class="pp-btn" id="pp-buy-planner-3" href="{{ pp.stripe_url_planner }}" data-list-id="paycheck-planner-inside" data-product="Paycheck Planner" data-price="{{ pp.price_planner }}" data-pp-ref="planner">Get the Paycheck Planner, $19.99</a></p>
     <p class="pp-small pp-cta-note">Instant download. You may request a full refund for any reason within 7 days of your purchase date.</p>
     <p class="pp-small pp-lost" id="pp-lost">Lost your files? Email <a href="mailto:ruel@getcyberdadkit.com">ruel@getcyberdadkit.com</a> with your receipt and we'll resend them.</p>
   </section>
   <section class="pp-section" id="bundle" aria-labelledby="bundle-title">
-    <div class="pp-bundle">
-      <h2 id="bundle-title">Need more than the Paycheck Planner?</h2>
-      <p>Everything above, plus:</p>
+    <h2 id="bundle-title">Paycheck Planner or Plus Bundle</h2>
+    <div class="pp-compare" id="pp-offer-compare">
+      <div class="pp-card pp-compare-card" id="pp-compare-base">
+        <h3 id="pp-compare-base-title">Paycheck Planner</h3>
+        <p class="pp-compare-price"><strong>${{ pp.price_planner }}</strong> one-time. Not a subscription.</p>
+        <p>Shows which bills each paycheck covers:</p>
+        <ul class="pp-list">
+          <li>This Paycheck, Dashboard, Bills, One-Time, Paycheck Plan and Bill Calendar</li>
+          <li>Can I Afford It check and Check Detail</li>
+          <li>Google Sheets copy link and Excel (.xlsx) file</li>
+        </ul>
+        <p class="pp-compare-buy"><a class="pp-btn" id="pp-buy-planner-3" href="{{ pp.stripe_url_planner }}" data-list-id="paycheck-planner-inside" data-product="Paycheck Planner" data-price="{{ pp.price_planner }}" data-pp-ref="planner">Get the Paycheck Planner, $19.99</a></p>
+      </div>
+      <div class="pp-bundle pp-compare-card" id="pp-compare-plus">
+      <h3 id="pp-compare-plus-title">Paycheck Planner Plus Bundle</h3>
+      <p class="pp-compare-price"><strong>$39</strong> one-time. Not a subscription.</p>
+      <p>Everything in the Paycheck Planner, plus:</p>
       <ul class="pp-list">
         <li>Debt Payoff Planner: snowball vs avalanche side by side, months to pay off, total interest, and the month each debt is paid off</li>
         <li>Savings Goals: how much to save from each paycheck to hit each goal on time</li>
@@ -182,8 +259,10 @@ sitemap: true
         <li>The January Money Reset guide (PDF, 6 pages): a 7-day plan to start 2027 with every paycheck mapped</li>
       </ul>
       <p><a class="pp-btn" id="pp-buy-bundle" href="{{ pp.stripe_url_bundle }}" data-list-id="paycheck-planner" data-product="Paycheck Planner Plus Bundle" data-price="{{ pp.price_bundle }}" data-pp-ref="bundle">Get the Plus Bundle, $39</a></p>
-      <p class="pp-small">One-time USD price, US and Canada customers only. <a href="/paycheck-planner/bundle/">More about the Plus Bundle</a></p>
+      <p class="pp-small" data-pp-price-note>One-time USD price, US and Canada customers only. <a href="/paycheck-planner/bundle/">More about the Plus Bundle</a></p>
+      </div>
     </div>
+    <p class="pp-small pp-compare-note">Both are one-time downloads for Google Sheets and Excel. US and Canada customers only.</p>
   </section>
   {% comment %}
   HIDDEN: Money Reset Kit page section. Not published.
@@ -248,17 +327,6 @@ sitemap: true
     </section>
 {% endcomment %}
   {% include paycheck-planner-signup.html %}
-  <section class="pp-section" id="who" aria-labelledby="who-title">
-    <h2 id="who-title">Who it is for</h2>
-    <figure class="pp-photo pp-photo-side" id="pp-photo-reading"><img src="/paycheck-planner/assets/pp-photo-reading-400.webp" width="400" height="600" loading="lazy" decoding="async" alt=""></figure>
-    <ul class="pp-list">
-      <li>You get paid every 2 weeks, weekly, twice a month or monthly</li>
-      <li>You know roughly what you make and what you owe, but not which check pays what</li>
-      <li>You want a clear answer before you say yes to a purchase</li>
-      <li>You would rather spend a few minutes once than check the bank app every day</li>
-    </ul>
-    <p>Not a fit if you want bank syncing or an app. This is a private spreadsheet. Your numbers stay in your own Google account or on your own computer.</p>
-  </section>
   <section class="pp-section" id="sample" aria-labelledby="sample-title">
     <div class="pp-card">
       <h2 id="sample-title">Try it free for one month.</h2>

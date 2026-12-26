@@ -609,3 +609,47 @@ code, .hday-main a, .hday-footer a { overflow-wrap: anywhere; }
   .hday-banner, .hday-header, .hday-footer { background: white; color: black; }
   .hday-buy { border-style: solid; }
 }
+
+/* Planner call to action box (_includes/planner-cta.html). Internal links only. Mobile first. */
+.cd-planner-cta {
+  max-width: 42rem;
+  padding: 0.9rem 1rem;
+  background: #f3e6c4;
+  border-left: 4px solid var(--burgundy);
+  border-radius: 0 12px 12px 0;
+  color: var(--ink);
+}
+
+.cd-planner-cta h2 { margin: 0 0 0.35rem; font-size: 1.15rem; }
+.cd-planner-cta p { margin: 0 0 0.6rem; }
+
+.cd-planner-cta .cd-planner-cta-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0;
+}
+
+.cd-planner-cta .cd-planner-cta-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0.5rem 1rem;
+  border: 1.5px solid var(--burgundy);
+  border-radius: 999px;
+  background: var(--burgundy);
+  color: #fffaf3;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: center;
+  text-decoration: none;
+}
+
+.cd-planner-cta .cd-planner-cta-btn:hover { background: var(--burgundy-deep); color: #fffaf3; }
+.cd-planner-cta .cd-planner-cta-alt { background: transparent; color: var(--burgundy-deep); }
+.cd-planner-cta .cd-planner-cta-alt:hover { background: var(--burgundy-deep); color: #fffaf3; }
+
+@media (max-width: 480px) {
+  .cd-planner-cta .cd-planner-cta-btn { flex: 1 1 100%; }
+}

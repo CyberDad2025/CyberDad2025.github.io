@@ -2,7 +2,7 @@
 title: "The NSA GRASSMARLIN Advisory: What It Means for Families"
 date: 2026-04-29
 last_modified_at: 2026-04-29
-author: Ruel Miller
+author: CyberDadKit
 author_slug: ruel-miller
 categories: [Cybersecurity, Privacy]
 tags: [family safety, privacy, parents]
@@ -32,4 +32,4 @@ CISA, the U.S. Cybersecurity and Infrastructure Security Agency, published an ad
 
 ---
 
-**Written by Ruel Miller** — U.S. Marine Corps veteran, CompTIA Security+, past hands-on SOC experience · Founder, CyberDadKit. Ruel Miller is a U.S. Marine Corps veteran and CompTIA Security+ certified dad with past hands-on Security Operations Center experience, who built CyberDadKit to help families protect themselves online. Reach Ruel directly at [ruel@getcyberdadkit.com](mailto:ruel@getcyberdadkit.com). Last reviewed: 2026-10-23.
+**Written by Ruel Miller**, U.S. Marine Corps veteran, CompTIA Security+, past hands-on SOC experience · Founder, CyberDadKit. Ruel Miller is a U.S. Marine Corps veteran and CompTIA Security+ certified dad with past hands-on Security Operations Center experience, who built CyberDadKit to help families protect themselves online. Reach Ruel directly at [ruel@getcyberdadkit.com](mailto:ruel@getcyberdadkit.com). Last reviewed: 2026-10-23.

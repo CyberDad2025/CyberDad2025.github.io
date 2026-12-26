@@ -171,7 +171,7 @@
   }
   // P59: tier buttons (a[data-package] / a[data-care]) preselect the form; the link is only "#start", nothing typed goes in a URL.
   // Page-count helper suggests a package and selects it only if the visitor hasn't picked one.
-  var SUGGEST = { "1 to 5": "Refresh ($499 one-time, up to 5 pages)", "6 to 10": "Refresh Plus ($799 one-time, up to 10 pages)", "More than 10, or more than one location": "Custom (from $1,499, quoted)" };
+  var SUGGEST = { "1 to 5": "Refresh (estimated starting at about $1,500 one-time, up to 5 pages)", "6 to 10": "Refresh Plus (estimated starting at about $3,000 one-time, up to 10 pages)", "More than 10, or more than one location": "Custom (estimated starting at about $5,000, quoted)" };
   function pick(form, value) {
     var r = form.querySelector('input[name="package"][value="' + value.replace(/"/g, "") + '"]'); if (r) { r.checked = true; r.dispatchEvent(new Event("change", { bubbles: true })); }
     return r;

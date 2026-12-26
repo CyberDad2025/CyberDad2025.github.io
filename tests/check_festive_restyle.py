@@ -232,6 +232,9 @@ def expected_legal_parts(label: str, parts: list[str]) -> list[str]:
     return rewritten
 
 
+PLANNER_CTA_BOX_RE = re.compile(r'(?:  <!-- Same markup as _includes/planner-cta\.html.*?-->\n)?  <section class="hday-section cd-planner-cta".*?</section>\n\n', re.S)  # planner call to action box, checked by check_planner_cta_seasonal.py
+
+
 def stripe_hrefs(html: str) -> list[str]:
     return re.findall(r"https://buy\.stripe\.com/[A-Za-z0-9]+", html)
 
@@ -351,7 +354,7 @@ def main() -> int:
         main_prices.update(price_strings(main_text(rel)))
 
     for rel in PAGES:
-        current = (ROOT / rel).read_text(encoding="utf-8")
+        current = PLANNER_CTA_BOX_RE.sub("", (ROOT / rel).read_text(encoding="utf-8"))
         previous = main_text(rel)
         label = rel
         if rel in ONE_PAGE_REPLACED:

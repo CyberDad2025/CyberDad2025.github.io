@@ -70,6 +70,21 @@ BANNED = {
     "shield kit": r"shield kit",
     "other tracker": r"\b(?:fbq|facebook pixel|hotjar|clarity\.ms|tiktok pixel|ttq|pinterest tag|linkedin insight|segment\.com|mixpanel|plausible)\b",
 }
+
+# PR #1149 Family of Four refund wording, Dec 10 2026: these exact product names may contain "Family".
+# They are removed before the "family or child details" scan; any other family or child wording still fails.
+ALLOWED_FAMILY_PRODUCT_NAMES = (
+    "Paycheck Planner + Family of Four Weekly Budget Bundle",
+    "Family of Four Weekly Budget",
+    # Watchdog and Proofreader fix on PR #1149: refund page h1, <title> and og:title.
+    "Paycheck Planner and Family of Four refund policy",
+)
+
+
+def strip_allowed_family_product_names(text: str) -> str:
+    for phrase in ALLOWED_FAMILY_PRODUCT_NAMES:
+        text = text.replace(phrase, " ")
+    return text
 # Text and background pairs used by paycheck-planner.css (WCAG AA needs 4.5 for normal text).
 CONTRAST_PAIRS = [
     ("#1d2939", "#fffdf8"), ("#475467", "#fffdf8"), ("#475467", "#f8f2e4"), ("#14304f", "#fffdf8"), ("#14304f", "#f8f2e4"),
@@ -154,7 +169,10 @@ for name, text in html.items():
     label = f"[{name}]"
     seen = visible_text(text)
     for what, rx in BANNED.items():
-        hit = re.search(rx, text if what in ("em or en dash", "guarantee", "other tracker") else seen, re.I)
+        target = text if what in ("em or en dash", "guarantee", "other tracker") else seen
+        if what == "family or child details":
+            target = strip_allowed_family_product_names(target)
+        hit = re.search(rx, target, re.I)
         check(hit is None, f"{label} no {what}" + (f" (found {hit.group(0)!r})" if hit else ""))
     check("DRAFT" not in text, f"{label} has no DRAFT copy marker")
     for phrase in FORBIDDEN_PHRASES:
@@ -203,7 +221,21 @@ def prices(t: str) -> set[str]:
     return set(re.findall(r"\$\d[\d,]*(?:\.\d{2})?", visible_text(t)))
 
 sales_vis = visible_text(html["sales"])
-check(prices(html["sales"]) == {"$19.99", "$39"}, f"[sales] published prices are $19.99 and $39: {sorted(prices(html['sales']))}")
+# Post-Promote phone fixes 1217: the phone-only Sample numbers block carries the approved Dashboard figures
+# ("Check amount: $2,150.00" and "Bills total: $1,479.99"), the delivery line and the free mini sheet link (#sample).
+# Only that exact approved block is left out of the published-price scan; every other price is checked as before.
+PP_PHONE_SAMPLE = '<p class="pp-admatch-example">Check amount: $2,150.00<br>Bills total: $1,479.99</p>'
+PP_PHONE_DELIVERY = '<p class="pp-admatch-delivery">After paying: Google Sheets copy link and Excel file. Open on a phone in the free Google Sheets app.</p>'
+PP_PHONE_MINI = '<p class="pp-admatch-mini"><a href="#sample">Get the free one-month mini sheet</a></p>'
+check(html["sales"].count(PP_PHONE_SAMPLE) == 1, "[sales] phone first screen shows the approved sample line: Check amount: $2,150.00 / Bills total: $1,479.99")
+check(html["sales"].count(PP_PHONE_DELIVERY) == 1, "[sales] phone first screen has the approved delivery line")
+check(html["sales"].count(PP_PHONE_MINI) == 1 and 'id="sample"' in html["sales"], "[sales] phone first screen links the free one-month mini sheet (#sample)")
+check("$2,250.39" not in html["sales"], "[sales] old phone sample figure $2,250.39 is gone")
+sales_price_src = html["sales"]
+for _approved in (PP_PHONE_SAMPLE, PP_PHONE_DELIVERY, PP_PHONE_MINI):
+    if sales_price_src.count(_approved) == 1:
+        sales_price_src = sales_price_src.replace(_approved, "", 1)
+check(prices(sales_price_src) == {"$19.99", "$39"}, f"[sales] published prices are $19.99 and $39: {sorted(prices(sales_price_src))}")
 check("$79" not in sales_vis, "[sales] published visible text has no $79 (kit section is a hidden draft)")
 kit_m = re.search(r'(?s)<section class="pp-section" id="money-reset-kit".*?</section>', html["sales"])
 check(bool(kit_m), "[sales] Money Reset Kit section is present")
@@ -278,6 +310,7 @@ DEMO_ARIA = (
     "A phone bill is added, and what is left on the second paycheck updates from $1,406.60 to $1,321.60. "
     "The second paycheck includes a $200 one-time column."
 )
+POSTER_ALT = "The Bills sheet: each bill with its amount, due day of the month, autopay and active settings, with made-up sample numbers."
 demo_mp4 = DIR / "assets" / "page-paycheck-planner-demo.mp4"
 demo_webp = DIR / "assets" / "page-paycheck-planner-demo-poster.webp"
 demo_png = DIR / "assets" / "page-paycheck-planner-demo-poster.png"
@@ -287,18 +320,19 @@ check(demo_webp.is_file() and hashlib.sha256(demo_webp.read_bytes()).hexdigest()
       "[sales] demo poster webp matches the Video Producer sha256")
 check(demo_png.is_file() and hashlib.sha256(demo_png.read_bytes()).hexdigest() == "a2fb0f138dfa2d98b26060fb16a8eef86c24ece8f9474a428fa21bd28b90c42f",
       "[sales] demo poster PNG matches the Video Producer sha256")
-check(html["sales"].count("<video") == 1, "[sales] one video element")
+# GA-5 phone proof 1218: the sales page also carries the vertical phone proof loop (#pp-phone-proof-video).
+check(html["sales"].count("<video") == 2 and html["sales"].count('id="pp-phone-proof-video"') == 1, "[sales] two video elements: the demo loop and the phone proof loop")
 check(all("<video" not in html[n] for n in ("sample", "bundle", "refund")), "sample, bundle and refund pages have no video")
 vm = re.search(r"(?s)<video\b([^>]*)>(.*?)</video>", html["sales"])
 va, vi = (vm.group(1), vm.group(2)) if vm else ("", "")
 check(bool(vm) and 'id="pp-page-demo-video"' in va and "data-pp-video" in va, "[sales] demo video id and data-pp-video hook")
 check("autoplay" in va.split() and "muted" in va.split() and "loop" in va.split() and "playsinline" in va.split() and 'preload="none"' in va,
       "[sales] video attrs: autoplay muted loop playsinline preload=none")
-check('poster="/paycheck-planner/assets/page-paycheck-planner-demo-poster.webp"' in va, "[sales] poster is the webp")
+check('poster="/paycheck-planner/assets/page-paycheck-planner-demo-poster-light.webp"' in va, "[sales] poster is the light webp poster")
 check('data-src="/paycheck-planner/assets/page-paycheck-planner-demo.mp4"' in va and re.search(r"\ssrc=", va) is None, "[sales] MP4 is lazy (data-src, no src)")
 check('width="1920"' in va and 'height="1080"' in va, "[sales] video width and height are 1920x1080")
 check(f'aria-label="{DEMO_ARIA}"' in va, "[sales] aria-label describes the exact sheet and sample leftover change")
-check(f'alt="{DEMO_ARIA}"' in vi and "page-paycheck-planner-demo-poster.webp" in vi, "[sales] poster img fallback alt matches the aria-label")
+check(f'alt="{POSTER_ALT}"' in vi and 'src="/paycheck-planner/assets/page-paycheck-planner-demo-poster-light.webp"' in vi, "[sales] poster img fallback is the light poster and its alt describes the Bills sheet")
 check(html["sales"].index('id="pp-buy-planner"') < html["sales"].index("paycheck-planner-dashboard-600.webp") < html["sales"].index('id="pp-page-demo-video"') < html["sales"].index('id="previews"'),
       "[sales] demo video sits below the hero image and above the preview stills")
 check("IntersectionObserver" in js and "prefers-reduced-motion: reduce" in js, "planner JS lazy-loads video and honors reduced motion")
@@ -314,7 +348,7 @@ def without_comments(t: str) -> str:
     t = re.sub(r"<!--.*?-->", " ", t, flags=re.S)
     return t
 
-for name, expect in (("sales", {"planner": 4, "bundle": 1}), ("bundle", {"planner": 0, "bundle": 1}), ("sample", {"planner": 1}), ("refund", {})):
+for name, expect in (("sales", {"planner": 5, "bundle": 1}), ("bundle", {"planner": 0, "bundle": 1}), ("sample", {"planner": 0}), ("refund", {})):  # page fixes 1208 S-1: the sample hero paid button became the free #signup anchor
     buttons = re.findall(r"<a [^>]*data-price=[^>]*>", without_comments(html[name]))
     planner = [b for b in buttons if "pp.stripe_url_planner" in b]
     bundle = [b for b in buttons if "pp.stripe_url_bundle" in b]
@@ -445,6 +479,9 @@ try:
         "holiday/index.html",
         "shop/index.html",
         "scripts/pinterest_traffic_blitz.py",
+        # PR #1149 Family of Four refund wording, Dec 10 2026
+        "family-of-four-weekly-budget/index.html",
+        "tests/check_family_of_four_weekly_budget.py",
     }
     # Product files only. A later PR that edits this test, or the shared
     # homepage, must not retrigger the paycheck-only allowlist.
@@ -500,6 +537,88 @@ sitemap_src = (ROOT / "sitemap.xml").read_text(encoding="utf-8")
 check("/assets/paycheck-planner/money-reset-kit/" not in sitemap_src, "sitemap template has no Money Reset Kit path (paid files are not hosted)")
 cfg = (ROOT / "_config.yml").read_text(encoding="utf-8")
 check("money-reset-kit" not in cfg and "noindex-plain" not in cfg, "config has no kit noindex-plain defaults")
+
+# ---------- CSS fix 1208: bundle button label and sample hero intro on phones ----------
+bright_css = (DIR / "assets" / "paycheck-planner-bright.css").read_text(encoding="utf-8")
+base_css = (DIR / "assets" / "paycheck-planner.css").read_text(encoding="utf-8")
+check("html.pp-bright body.pp #pp-buy-bundle { color: var(--pp-navy) !important; }" in bright_css,
+      "bright CSS gives the white #pp-buy-bundle button the plum text color (no white on white)")
+check(contrast("#2d1048", "#ffffff") >= 4.5 and "--pp-navy: #2d1048;" in bright_css,
+      f"bundle button text #2d1048 on white is {contrast('#2d1048', '#ffffff'):.2f} (AA needs 4.5)")
+phone_block = re.search(r"@media \(max-width: 759px\) \{(.*?)\n\}", base_css, re.S)
+phone_css = phone_block.group(1) if phone_block else ""
+hide = phone_css.find("body.pp .pp-lede { display: none; }")
+show = phone_css.find('body.pp[data-pp-page="sample"] .pp-hero .pp-lede { display: block; margin-top: .5rem; }')
+check(hide != -1 and show > hide, "phone CSS shows the sample page hero intro again after the shared lede hide rule")
+check('data-pp-page="sample"' in (DIR / "sample" / "index.html").read_text(encoding="utf-8"),
+      "[sample] body carries data-pp-page=\"sample\" so the phone lede rule applies")
+
+# ---------- CSS fix 1208b: phone nav wraps, sticky buy bar scroll clearance ----------
+check(".pp-nav ul { flex-wrap: wrap; white-space: normal; font-size: .85rem; }" in phone_css
+      and "white-space: nowrap; font-size: .85rem" not in phone_css,
+      "phone CSS lets the planner nav wrap onto a second row (no nowrap horizontal scroll row)")
+check("overflow-x: auto" not in phone_css.split(".pp-nav {", 1)[1].split("}", 1)[0] if ".pp-nav {" in phone_css else False,
+      "phone CSS no longer clips the nav row with overflow-x auto")
+check("body.pp.pp-has-sticky { padding-bottom: 5.5rem; }" in phone_css,
+      "phone CSS reserves 5.5rem below the page while the sticky buy bar is shown (bar is about 74px)")
+check("body.pp.pp-has-sticky { scroll-padding-bottom: 5.5rem; }" in phone_css
+      and "body.pp.pp-has-sticky [tabindex] { scroll-margin-bottom: 5.5rem; }" in phone_css,
+      "phone CSS keeps anchor jumps and keyboard focus clear of the sticky buy bar")
+
+# ---------- CSS fix 1208c: sticky bar hides over the price note, light /start/ poster, bundle price wrap ----------
+_js1208c = JS.read_text(encoding="utf-8")
+_css1208c = CSS.read_text(encoding="utf-8")
+check("data-pp-price-note" in html["sales"] and html["sales"].count("data-pp-price-note") == 1
+      and 'data-pp-price-note>One-time USD price, US and Canada customers only.' in html["sales"],
+      "[sales] the One-time USD price note carries the data-pp-price-note hook (text unchanged)")
+check("[data-pp-price-note]" in _js1208c and "pp-sticky-hidden" in _js1208c and "classList.toggle('pp-sticky-hidden'" in _js1208c
+      and "setAttribute('aria-hidden', 'true')" in _js1208c and "removeAttribute('aria-hidden')" in _js1208c
+      and "'IntersectionObserver' in window" in _js1208c.split("// 1d.", 1)[1].split("// 1b.", 1)[0],
+      "JS toggles pp-sticky-hidden and aria-hidden on the sticky bar while the price note intersects (IntersectionObserver only)")
+_hid = _css1208c.split("pp-sticky-hidden:not([hidden]) {", 1)[1].split("}", 1)[0] if "pp-sticky-hidden:not([hidden]) {" in _css1208c else ""
+check(all(t in _hid for t in ("opacity: 0", "transform: translateY(100%)", "visibility: hidden", "pointer-events: none", "transition:")),
+      "CSS hides the sticky bar with opacity, transform, visibility and pointer-events none plus a short transition")
+check(_css1208c.index("pp-sticky-hidden:not([hidden]) {") > _css1208c.index("@media (max-width: 759px) {")
+      and "(prefers-reduced-motion: reduce)" in _css1208c.split("pp-sticky-hidden:not([hidden]) {", 1)[1]
+      and "transition: none" in _css1208c.split("pp-sticky-hidden:not([hidden]) {", 1)[1],
+      "sticky hide CSS is phone only and has a prefers-reduced-motion rule with no transition")
+check("pp-sticky-hidden" not in html["sales"], "[sales] HTML never ships the bar pre-hidden (no JS keeps the current behavior)")
+_start = (ROOT / "start" / "index.html").read_text(encoding="utf-8")
+_vm = re.search(r"(?s)<video\b([^>]*)>", _start)
+check(bool(_vm) and 'poster="/paycheck-planner/assets/page-paycheck-planner-demo-poster-light.webp"' in _vm.group(1)
+      and 'preload="none"' in _vm.group(1) and 'data-src="/paycheck-planner/assets/page-paycheck-planner-demo.mp4"' in _vm.group(1)
+      and re.search(r"\ssrc=", _vm.group(1)) is None,
+      "[start] demo video uses the light poster and keeps preload=none with a lazy data-src")
+_lp = DIR / "assets" / "page-paycheck-planner-demo-poster-light.webp"
+check(_lp.is_file() and _lp.stat().st_size < 120 * 1024, f"[start] light poster WebP exists and is under 120 KB ({_lp.stat().st_size if _lp.is_file() else 0} bytes)")
+check(re.search(r"\.pp-price \{[^}]*text-wrap: balance;", _css1208c) is not None
+      and "customers only." in html["bundle"],
+      "[bundle] .pp-price balances its lines (text-wrap: balance) and the words are unchanged")
+
+# ---------- poster follow-ups 1208: /start/ fallback img, sample numbers badge on the light poster, sales page poster ----------
+LIGHT_POSTER = "/paycheck-planner/assets/page-paycheck-planner-demo-poster-light.webp"
+for _label, _src in (("[start]", _start), ("[sales]", html["sales"])):
+    _vmf = re.search(r"(?s)<video\b([^>]*)>(.*?)</video>", _src)
+    _va, _vi = (_vmf.group(1), _vmf.group(2)) if _vmf else ("", "")
+    check(bool(_vmf) and f'poster="{LIGHT_POSTER}"' in _va and 'preload="none"' in _va
+          and 'data-src="/paycheck-planner/assets/page-paycheck-planner-demo.mp4"' in _va and re.search(r"\ssrc=", _va) is None,
+          f"{_label} demo video poster is the light poster, preload=none and lazy data-src kept")
+    check(f'<img src="{LIGHT_POSTER}"' in _vi and "page-paycheck-planner-demo-poster.webp" not in _vi,
+          f"{_label} video img fallback is the light poster (no dark poster left)")
+    check(f'alt="{POSTER_ALT}"' in _vi, f"{_label} video img fallback alt describes the Bills sheet poster")
+    check(f'aria-label="{DEMO_ARIA}"' in _va, f"{_label} video aria-label still describes the video loop (Settings, Paycheck Plan, phone bill)")
+try:
+    from PIL import Image as _Image
+    _light = _Image.open(_lp).convert("RGB")
+    _still2 = _Image.open(DIR / "assets" / "paycheck-planner-still-2-bills.webp").convert("RGB")
+    _lpix = list(_light.crop((1476, 24, 1828, 116)).get_flattened_data())
+    _badge_px = sum(1 for r, g, b in _lpix if g > 110 and b > 100 and r < 150 and g > r + 50)
+    # the still's badge is a teal pill reading "sample numbers" in the top right of its navy header band
+    _spix = list(_still2.crop((1344, 14, 1561, 63)).get_flattened_data())
+    _still_badge_px = sum(1 for r, g, b in _spix if g > 110 and b > 100 and r < 150 and g > r + 50)
+    check(_badge_px > 0.5 * _still_badge_px, f"light poster carries the teal sample numbers badge in its top right ({_badge_px} teal px vs {_still_badge_px} in still 2)")
+except ImportError:
+    print("skip light poster badge pixel check (PIL not installed)")
 
 if failed:
     print(f"FAILED {len(failed)} check(s); {len(flags)} placeholder flag(s)")

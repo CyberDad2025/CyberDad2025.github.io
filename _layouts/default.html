@@ -140,6 +140,6 @@
     <div class="site-wrapper">
         {{ content }}
     </div>
-    {% unless page.cd_footer %}{% include site-footer.html %}{% endunless %}
+    {% if page.cd_footer_include %}{% include {{ page.cd_footer_include }} %}{% else %}{% unless page.cd_footer %}{% include site-footer.html %}{% endunless %}{% endif %}
 </body>
 </html>

@@ -18,6 +18,8 @@ Our digital products are delivered by email or on the confirmation page after yo
 
 Each product has its own refund policy. Holiday digital printables use the 7-day policies in the next section. For any other digital product, see the [refund policy](/refund-policy/).
 
+For design packages, see the [design terms](/design/terms/).
+
 ## License and usage
 
 Our digital products are for personal or household use unless a product page says otherwise. You may not resell, share, or distribute them without written permission.
