@@ -402,6 +402,17 @@ def checkout_drift() -> tuple[list[str], list[str], list[str]]:
             if FORM_RE.findall(new):
                 form_bad.append(name)
             continue
+        # New SEO page /paycheck-budget-template/ (Dec 28, 2026): links only to site pages, so it carries no
+        # buy.stripe.com href and no form. Its only dollar figures are the made-up sample table amounts
+        # ($1,620.00, $1,710.00, $286.00, $340.00, $430.00, $940.00, $994.00); PRICE_RE reads $1,6xx as $1.
+        if old_raw is None and name == "paycheck-budget-template/index.html":
+            if STRIPE_RE.findall(new):
+                stripe_bad.append(name)
+            if set(PRICE_RE.findall(new)) - {"$1", "$286.00", "$340.00", "$430.00", "$940.00", "$994.00"}:
+                price_bad.append(name)
+            if FORM_RE.findall(new):
+                form_bad.append(name)
+            continue
         # feat/planner-2027: new 2027 Family Planner pages. Their only price is $9.99 and their Buy href
         # reads _data/planner_2027.yml (no literal buy.stripe.com href in the source).
         if old_raw is None and (name.startswith("planner/2027/") or name == "_data/planner_2027.yml"):
