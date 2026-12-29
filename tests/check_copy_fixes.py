@@ -75,10 +75,13 @@ SHIELD_HREF_RE = re.compile(r"""href\s*=\s*["'][^"']*shield-kit""", re.I)
 # the about-page "$47" product sentence, and the "$2 signup bonus" inside the
 # partner commission-rate list. No price token may be added or rewritten.
 ALLOWED_PRICE_REMOVALS = {
+    # jan1-price-1128: the Paycheck Planner is $19.99 from Jan 1, 2027, so the $14.99 launch price text is removed from these four pages.
     # Sites rebuild tiers drop the published $499 / $799 menu (and $1,499, whose
     # $1 token is replaced by $1 from $1,500 in most files; sites/index.html keeps
     # a net +3 $1 from more $1,500 mentions).
-    "faq/index.html": Counter({"$499": 1, "$799": 1}),
+    "faq/index.html": Counter({"$14.99": 1}),
+    "guides/biweekly-paycheck-budget-template/index.html": Counter({"$14.99": 1}),
+    "guides/paycheck-to-paycheck-budget/index.html": Counter({"$14.99": 1}),
     "sites/refund/index.html": Counter({"$499": 1, "$799": 1}),
     "sites/index.html": Counter({"$499": 10, "$799": 8}),
     "sites/assets/order.js": Counter({"$499": 1, "$799": 1}),
@@ -101,7 +104,7 @@ ALLOWED_PRICE_REMOVALS = {
     # Poster follow-ups 1208: the /start/ demo video img fallback alt now describes the light Bills sheet
     # poster instead of repeating the video loop text (its sample $1,406.60, $1,321.60 and $200 stay in the
     # video aria-label). PRICE_RE reads $1,406.60 and $1,321.60 as $1.
-    "start/index.html": Counter({"$1": 2, "$200": 1}),
+    "start/index.html": Counter({"$14.99": 1}),
 }
 # The only buy.stripe.com change vs main is deleting the journal A4 payment link.
 JOURNAL_A4_LINK = "https://buy.stripe.com/14AfZg9yudqEfT74nZds409"
@@ -121,7 +124,7 @@ ALLOWED_PRICE_ADDITIONS = {
     # Sites rebuild tiers: estimated starting prices about $1,500 / $3,000 / $5,000
     # replace the live $499 / $799 / $1,499 menu. PRICE_RE cuts on the comma, so
     # $1,500 is $1, $3,000 is $3, and $5,000 is $5.
-    "faq/index.html": Counter({"$3": 1, "$5": 1}),
+    "faq/index.html": Counter(),
     "sites/refund/index.html": Counter({"$3": 1, "$5": 1}),
     "sites/index.html": Counter({"$1": 3, "$3": 9, "$5": 9}),
     "sites/assets/order.js": Counter({"$3": 1, "$5": 1}),
@@ -463,13 +466,13 @@ def checkout_drift() -> tuple[list[str], list[str], list[str]]:
             continue
         # Paycheck Planner (feat/paycheck-planner-1127): new pages that read _data/paycheck_planner.yml. The pages carry no literal
         # buy.stripe.com href; the data file holds at most the planner and bundle Payment Links (placeholders until the CoS supplies them).
-        # Prices: $14.99 intro, $19.99 regular, $39 bundle.
+        # Prices: $19.99 planner (from Jan 1, 2027), $39 bundle.
         # The sample page uses a MailerLite embed slug from the data file, which is the only form reference allowed in these files.
-        # Marketing pass 1125: home planner block include. One planner Buy button ($14.99) whose href reads _data/paycheck_planner.yml.
+        # Marketing pass 1125: home planner block include. One planner Buy button ($19.99) whose href reads _data/paycheck_planner.yml.
         if name == "_includes/home-planner-hero.html":
             if STRIPE_RE.findall(new):
                 stripe_bad.append(name)
-            if set(PRICE_RE.findall(new)) - {"$14.99"}:
+            if set(PRICE_RE.findall(new)) - {"$19.99"}:
                 price_bad.append(name)
             continue
         # Marketing pass 1125: edits to existing planner pages (Buy on sample, intro price note) follow the same price and link rules.
@@ -479,7 +482,7 @@ def checkout_drift() -> tuple[list[str], list[str], list[str]]:
                     stripe_bad.append(name)
             elif STRIPE_RE.findall(new):
                 stripe_bad.append(name)
-            planner_prices = {"$14.99", "$19.99", "$39"}
+            planner_prices = {"$19.99", "$39"}
             # Sales-page demo aria-label already has $1,406.60, $1,321.60 and $200;
             # PRICE_RE also matches $1 from $1,406.60. Allow tokens already on origin/main.
             planner_prices = planner_prices | set(PRICE_RE.findall(old_raw or ""))
@@ -493,7 +496,8 @@ def checkout_drift() -> tuple[list[str], list[str], list[str]]:
                 sample_line = '<p class="pp-admatch-example">Check amount: $2,150.00<br>Bills total: $1,479.99</p>'
                 delivery_line = '<p class="pp-admatch-delivery">After paying: Google Sheets copy link and Excel file. Open on a phone in the free Google Sheets app.</p>'
                 mini_link = '<p class="pp-admatch-mini"><a href="#sample">Get the free one-month mini sheet</a></p>'
-                label = "Get the Paycheck Planner, $14.99"
+                label = "Get the Paycheck Planner, $19.99"
+                old_label = "Get the Paycheck Planner, $14.99"
                 if scan.count(sample_line) == 1 and scan.count("$2,150.00") == 1 and scan.count("$1,479.99") == 1:
                     scan = scan.replace(sample_line, "", 1)
                 if scan.count(delivery_line) == 1:
@@ -502,7 +506,7 @@ def checkout_drift() -> tuple[list[str], list[str], list[str]]:
                     scan = scan.replace(mini_link, "", 1)
                 new_button = re.compile(r'<a [^>]*id="pp-buy-planner-admatch"[^>]*>' + re.escape(label) + r'</a>')
                 if scan.count('id="pp-buy-planner-admatch"') == 1:
-                    if len(new_button.findall(scan)) == 1 and new.count(label) == (old_raw or "").count(label):
+                    if len(new_button.findall(scan)) == 1 and new.count(label) in ((old_raw or "").count(label), (old_raw or "").count(old_label)):
                         scan = new_button.sub("<a></a>", scan, count=1)
                     else:
                         # The new button is missing its exact label, or the label was added more than once.

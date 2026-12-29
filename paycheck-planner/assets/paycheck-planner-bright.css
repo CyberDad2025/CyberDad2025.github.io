@@ -158,5 +158,4 @@ html.pp-bright body.pp .pp-preview-phone img { width: 100%; max-width: 15rem; }
   .pp-bright #pp-value-stack li { margin: .15rem 0; line-height: 1.4; }
   .pp-bright #pp-value-stack + .pp-small { margin: .3rem 0 .35rem; }
   .pp-bright #pp-urgency { margin-bottom: .35rem; }
-  .pp-bright #pp-deadline { margin-bottom: .3rem; }
 }

@@ -96,15 +96,14 @@ def render_liquid(html: str, values: dict[str, str]) -> str:
     out = out.replace("{{ pp.price_planner }}", values["price_planner"])
     out = out.replace("{{ pp.price_bundle }}", values["price_bundle"])
     out = out.replace("{{ pp.price_currency }}", values["price_currency"])
-    out = out.replace("{{ pp.price_valid_until }}", values["price_valid_until"])
     return out
 
 
 yml_text = (ROOT / "_data" / "paycheck_planner.yml").read_text(encoding="utf-8")
 values = yml_values(yml_text)
-check(values.get("price_planner") == "14.99", "yml planner price is 14.99")
+check(values.get("price_planner") == "19.99", "yml planner price is 19.99")
 check(values.get("price_bundle") == "39.00" and values.get("price_currency") == "USD", "yml bundle price is 39.00 USD")
-check(values.get("price_valid_until") == "2026-12-31", "yml price_valid_until is 2026-12-31")
+check("price_valid_until" not in values, "yml has no price_valid_until (no expiring offer)")
 check("price_planner_regular" not in values and "price_planner_regular_from" not in values, "yml has no build-time 2027 price flip keys")
 check(len(re.findall(r"https://buy\.stripe\.com/[A-Za-z0-9]+", yml_text)) == 2, "yml still has only the two existing Stripe Payment Links")
 
@@ -163,11 +162,7 @@ for name, spec in PAGES.items():
         check(brand_name == "CyberDad Kit", f"{label} brand is CyberDad Kit")
         check(offer.get("@type") == "Offer", f"{label} offers is an Offer")
         check(offer.get("price") == expected_price, f"{label} Offer price is {expected_price}")
-        if name == "sales":
-            check(offer.get("priceValidUntil") == "2026-12-31", f"{label} Offer priceValidUntil is 2026-12-31")
-            check('"priceValidUntil":"{{ pp.price_valid_until }}"' in html, f"{label} priceValidUntil reads pp.price_valid_until")
-        else:
-            check("priceValidUntil" not in offer, f"{label} Offer has no priceValidUntil")
+        check("priceValidUntil" not in offer and "priceValidUntil" not in html, f"{label} Offer has no priceValidUntil")
         check(offer.get("priceCurrency") == "USD", f"{label} Offer priceCurrency is USD")
         check(offer.get("availability") in ("https://schema.org/InStock", "InStock"), f"{label} Offer availability is InStock")
         check(offer.get("url") == spec["url"], f"{label} Offer url is the page")
@@ -200,10 +195,10 @@ if SITE and (SITE / "sitemap.xml").is_file():
                 offer = product.get("offers") or {}
                 check(offer.get("price") == offer_price(values, name), f"[built {name}] Offer price matches yml")
                 if name == "sales":
-                    check(offer.get("priceValidUntil") == "2026-12-31", "[built sales] Offer priceValidUntil is 2026-12-31")
+                    check("priceValidUntil" not in offer and "priceValidUntil" not in bhtml, "[built sales] Offer has no priceValidUntil")
                     check(product.get("url") == spec["url"], "[built sales] Product url is the canonical page")
                     check(first_tag(bhtml, r'<meta property="og:type" content="([^"]*)"') == "product", "[built sales] og:type is product")
-                    check(first_tag(bhtml, r'<meta property="product:price:amount" content="([^"]*)"') == values["price_planner"], "[built sales] product:price:amount is 14.99")
+                    check(first_tag(bhtml, r'<meta property="product:price:amount" content="([^"]*)"') == values["price_planner"], "[built sales] product:price:amount is 19.99")
                     check(first_tag(bhtml, r'<meta property="product:price:currency" content="([^"]*)"') == "USD", "[built sales] product:price:currency is USD")
                     check(first_tag(bhtml, r'<meta property="product:availability" content="([^"]*)"') == "in stock", "[built sales] product:availability is in stock")
                 check("aggregateRating" not in product and "review" not in product, f"[built {name}] Product JSON-LD has no aggregateRating or review")
