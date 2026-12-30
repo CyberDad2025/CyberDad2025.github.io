@@ -78,7 +78,8 @@ ALLOWED_PRICE_REMOVALS = {
     # Sites rebuild tiers drop the published $499 / $799 menu (and $1,499, whose
     # $1 token is replaced by $1 from $1,500 in most files; sites/index.html keeps
     # a net +3 $1 from more $1,500 mentions).
-    "faq/index.html": Counter({"$499": 1, "$799": 1}),
+    # Price hold 1230: the canceled $19.99 increase wording is removed; the Planner stays $14.99.
+    "faq/index.html": Counter({"$19.99": 1}),
     "sites/refund/index.html": Counter({"$499": 1, "$799": 1}),
     "sites/index.html": Counter({"$499": 10, "$799": 8}),
     "sites/assets/order.js": Counter({"$499": 1, "$799": 1}),
@@ -101,7 +102,9 @@ ALLOWED_PRICE_REMOVALS = {
     # Poster follow-ups 1208: the /start/ demo video img fallback alt now describes the light Bills sheet
     # poster instead of repeating the video loop text (its sample $1,406.60, $1,321.60 and $200 stay in the
     # video aria-label). PRICE_RE reads $1,406.60 and $1,321.60 as $1.
-    "start/index.html": Counter({"$1": 2, "$200": 1}),
+    "start/index.html": Counter({"$19.99": 1}),
+    "guides/biweekly-paycheck-budget-template/index.html": Counter({"$19.99": 1}),
+    "guides/paycheck-to-paycheck-budget/index.html": Counter({"$19.99": 1}),
 }
 # The only buy.stripe.com change vs main is deleting the journal A4 payment link.
 JOURNAL_A4_LINK = "https://buy.stripe.com/14AfZg9yudqEfT74nZds409"
@@ -121,7 +124,7 @@ ALLOWED_PRICE_ADDITIONS = {
     # Sites rebuild tiers: estimated starting prices about $1,500 / $3,000 / $5,000
     # replace the live $499 / $799 / $1,499 menu. PRICE_RE cuts on the comma, so
     # $1,500 is $1, $3,000 is $3, and $5,000 is $5.
-    "faq/index.html": Counter({"$3": 1, "$5": 1}),
+    # Price hold 1230: the Sites price additions already landed on main; this PR only removes the faq $19.99 line.
     "sites/refund/index.html": Counter({"$3": 1, "$5": 1}),
     "sites/index.html": Counter({"$1": 3, "$3": 9, "$5": 9}),
     "sites/assets/order.js": Counter({"$3": 1, "$5": 1}),
