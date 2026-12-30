@@ -413,6 +413,17 @@ def checkout_drift() -> tuple[list[str], list[str], list[str]]:
             if FORM_RE.findall(new):
                 form_bad.append(name)
             continue
+        # New hourly-worker landing page /hourly-paycheck-budget/ (Dec 30, 2026): its one Buy button reads the
+        # existing planner Payment Link from _data/paycheck_planner.yml (no literal buy.stripe.com href in the source),
+        # and its free signup is the existing MailerLite include used by /paycheck-planner/sample/. Only price: $14.99.
+        if old_raw is None and name == "hourly-paycheck-budget/index.html":
+            if STRIPE_RE.findall(new):
+                stripe_bad.append(name)
+            if set(PRICE_RE.findall(new)) - {"$14.99"}:
+                price_bad.append(name)
+            if FORM_RE.findall(new):
+                form_bad.append(name)
+            continue
         # feat/planner-2027: new 2027 Family Planner pages. Their only price is $9.99 and their Buy href
         # reads _data/planner_2027.yml (no literal buy.stripe.com href in the source).
         if old_raw is None and (name.startswith("planner/2027/") or name == "_data/planner_2027.yml"):
